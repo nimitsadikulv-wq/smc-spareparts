@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231e3a5f%27/%3E%3Ctext x=%2716%27 y=%2721%27 font-size=%2711%27 font-family=%27Arial%27 font-weight=%27bold%27 fill=%27white%27 text-anchor=%27middle%27%3ESMC%3C/text%3E%3C/svg%3E"><title>ฟอร์มเครื่องจักรและอะไหล่ SMC</title>
+<meta name="claude:search" content="A shared web form for recording factory machine data and spare parts machine by machine. People pick a machine from a searchable list, fill in machine details from dropdowns, add spare parts one by one with automatic food-safety checks, see a merged parts summary and a pre-submit checklist, and export everything to an Excel workbook. Similar to a maintenance asset register or CMMS data-entry screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5f8,#0e131b);--card:light-dark(#ffffff,#161d28);--sunk:light-dark(#f7f8fa,#111823);--ink:light-dark(#172033,#e7ecf4);--mut:light-dark(#5d6879,#98a3b5);--line:light-dark(#e2e6ed,#273244);
+--pri:light-dark(#1d4ed8,#7aa2ff);--pri-ink:light-dark(#ffffff,#0b1220);--pri-soft:light-dark(#e8eefc,#1c2a48);--navy:light-dark(#10213f,#e7ecf4);
+--req:light-dark(#fffaeb,#231f12);--req-b:light-dark(#efd38a,#6b5a26);--opt:light-dark(#ffffff,#161d28);
+--red:light-dark(#c8371d,#ff8a73);--red-soft:light-dark(#fdeceb,#3a1c19);--ok:light-dark(#11804f,#5fdc9c);--ok-soft:light-dark(#e6f6ee,#13301f);--amb:light-dark(#b7791f,#f5c35b);--food:light-dark(#fde6d6,#43281a);
+--st-ok:light-dark(#11804f,#5fdc9c);--st-off:light-dark(#6b7280,#a3aab8);--st-bad:light-dark(#b45309,#f5b04a);
+--sh:0 1px 2px light-dark(#10213f14,#0006),0 2px 8px light-dark(#10213f0d,#0004);--r:12px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{margin:0;line-height:1.2;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.scroll{overflow-x:auto}
+/* header */
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;max-width:1400px;margin:auto;padding:12px clamp(12px,2.4vw,28px) 0}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{flex:none;width:40px;height:40px;border-radius:10px;background:#10213f;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:.5px}
+header h1{font-size:clamp(17px,2vw,22px);color:var(--navy)}
+header h1 small{display:block;font-size:13px;font-weight:400;color:var(--mut);margin-top:2px}
+.tabs{display:flex;gap:2px;max-width:1400px;margin:8px auto 0;padding:0 clamp(8px,2.4vw,24px);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;background:none;border:0;color:var(--mut);padding:10px 14px 12px;font-weight:600;min-height:44px;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--pri);border-bottom-color:var(--pri)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:40px;font-weight:600;box-shadow:0 1px 1px light-dark(#10213f0f,#0003)}
+.btn:hover{border-color:light-dark(#c6cdd9,#3a475d)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.btn.exp{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:disabled{opacity:.6;cursor:progress}
+:focus-visible{outline:3px solid light-dark(#93b4ff,#4f7dff);outline-offset:2px}
+main{max-width:1400px;margin:auto;padding:16px clamp(10px,2.4vw,28px) 48px}
+.banner{background:var(--red-soft);border:1px solid var(--red);color:var(--red);padding:10px 14px;border-radius:10px;margin-bottom:12px;display:none}
+/* kpis */
+.kpis{display:flex;gap:10px;overflow-x:auto;margin-bottom:14px;scrollbar-width:thin}
+.kpi{flex:1 0 150px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;box-shadow:var(--sh)}
+.kpi b{display:block;font-size:22px;line-height:1.2;color:var(--navy);font-variant-numeric:tabular-nums}
+.kpi span{font-size:12.5px;color:var(--mut)}
+.kpi .bar{height:4px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}.kpi .bar i{display:block;height:100%;background:var(--pri)}
+/* layout */
+.wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.side{max-height:46vh}}
+.side{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);display:flex;flex-direction:column;max-height:calc(100vh - 140px);position:sticky;top:120px;overflow:hidden}
+@media(max-width:860px){.side{position:static}}
+.filt{padding:10px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+input,select,textarea{background:var(--card)}
+.filt input,.filt select,.rfil input,.rfil select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--sunk);font-size:16px;min-height:42px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:20px;padding:3px 11px;font-size:13px;background:var(--card);color:var(--mut)}
+.chip[aria-pressed=true]{background:var(--pri-soft);color:var(--pri);border-color:transparent;font-weight:600}
+.list{overflow:auto;flex:1}
+.ah{position:sticky;top:0;background:var(--sunk);font-size:12.5px;font-weight:600;color:var(--mut);padding:7px 12px;border-bottom:1px solid var(--line);z-index:1}
+.mi{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:1px 8px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);cursor:pointer;width:100%;text-align:left;background:none}
+.mi:hover{background:var(--sunk)}.mi[aria-current=true]{background:var(--pri-soft);box-shadow:inset 3px 0 var(--pri)}
+.mi .id{font-size:12.5px;font-weight:600;color:var(--mut);padding-top:2px;font-variant-numeric:tabular-nums}
+.mi .nm{font-weight:600;font-size:14.5px;line-height:1.35}
+.mi .sub{grid-column:2;font-size:12.5px;color:var(--mut);line-height:1.4}
+.mi .st{grid-row:1/3;grid-column:3;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12px;color:var(--mut)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dot.ok{background:var(--ok)}.dot.half{background:var(--amb)}
+.gA{display:inline-block;background:light-dark(#fde2dd,#45201a);color:var(--red);border-radius:6px;padding:0 7px;font-size:12px;font-weight:700;white-space:nowrap;line-height:1.6}
+.gA.aa{background:#9f1d0a;color:#fff}
+.mi.off .nm{color:var(--mut);font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px clamp(14px,2vw,22px);margin-bottom:14px}
+.mhead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.mhead h2{font-size:clamp(20px,2.4vw,26px);color:var(--navy)}
+.mhead .code{font-size:13px;font-weight:600;color:var(--pri);background:var(--pri-soft);border-radius:6px;padding:1px 8px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--mut);font-size:13.5px;margin-top:8px}
+.meta b{color:var(--ink);font-weight:500}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.sec h3{font-size:17px}
+.step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--pri-soft);color:var(--pri);font-size:13px;margin-right:6px;vertical-align:1px}
+.saved{font-size:12.5px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 14px;align-items:end}
+.f{display:flex;flex-direction:column;gap:4px}
+.f label{font-size:13px;font-weight:500;color:var(--mut)}
+.f label i{color:var(--red);font-style:normal}
+.f label .tip{cursor:help;color:var(--pri);font-style:normal;margin-left:2px;border:0;background:none;padding:0 3px;font-size:14px;line-height:1;min-height:0;border-radius:50%}.f label .tip:hover{background:var(--pri-soft)}
+.gt{font-weight:600;color:var(--mut)}
+.f input,.f select,.f textarea{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:16px;min-height:42px;width:100%;transition:border-color .15s}
+.f.r input,.f.r select{background:var(--req);border-color:var(--req-b)}
+.f.o input,.f.o select,.f.o textarea{background:var(--opt)}
+.f input::placeholder{color:light-dark(#a1a9b6,#5d687a)}
+.f.miss input,.f.miss select{border-color:var(--red);box-shadow:0 0 0 3px light-dark(#c8371d1f,#ff8a7326)}
+.wide{grid-column:1/-1}
+.legend2{font-size:12.5px;color:var(--mut);margin:12px 0 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:1px solid var(--req-b);background:var(--req)}.sw.o{border-color:var(--line);background:var(--opt)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:12.5px;color:var(--mut);font-weight:600;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--sunk)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.food td:first-child{box-shadow:inset 3px 0 #f08a3c}
+.warn{color:var(--red);font-size:12.5px}
+.ok{color:var(--ok)}
+.act{white-space:nowrap;text-align:right}
+.act button{border:1px solid transparent;background:none;color:var(--pri);font-weight:600;padding:6px 10px;min-height:38px;border-radius:8px}
+.act button:hover{background:var(--pri-soft)}
+.act button.del{color:var(--mut);margin-left:10px;padding:6px 8px}
+.act button.del:hover{color:var(--red);background:var(--red-soft)}
+.act svg{width:18px;height:18px;vertical-align:-4px}
+.pform{border:1px solid var(--pri);border-radius:var(--r);padding:16px;margin-top:14px;background:light-dark(#f8faff,#131b2b);box-shadow:0 0 0 4px var(--pri-soft)}
+.pform h4{margin:0 0 12px;font-size:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.empty{color:var(--mut);padding:18px 4px;text-align:center}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#10213f;color:#fff;border-radius:10px;padding:10px 16px;display:none;gap:12px;align-items:center;z-index:9;box-shadow:0 8px 24px #0004;max-width:calc(100vw - 24px)}
+.toast button{background:none;border:0;color:#9cc0ff;font-weight:700}
+.dlg{position:fixed;inset:0;background:#0b122080;display:none;align-items:center;justify-content:center;z-index:8;padding:16px}
+.dlg>div{background:var(--card);border-radius:14px;padding:22px;max-width:440px;width:100%;box-shadow:0 20px 50px #0005}
+.dlg #dextra{gap:8px}
+.ck{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ck b.cnt{font-size:17px;text-align:right;font-variant-numeric:tabular-nums}
+.ck.bad b.cnt{color:var(--red)}.ck.good b.cnt{color:var(--ok)}
+.ck .lst{grid-column:1/-1;font-size:13px;display:flex;flex-wrap:wrap;gap:6px}
+.ck .lst button{border:1px solid var(--line);background:var(--sunk);border-radius:7px;font-size:12.5px;padding:3px 9px}
+.ck .lst button:hover{border-color:var(--pri);color:var(--pri)}
+.status{font-size:19px;font-weight:700;padding:14px 16px;border-radius:10px;margin-bottom:6px}
+.status.good{background:var(--ok-soft);color:var(--ok)}.status.bad{background:var(--red-soft);color:var(--red)}
+.who{font-size:12.5px;color:var(--mut)}
+.sum th,.sum td{font-size:13.5px}
+.tag{display:inline-block;border-radius:6px;padding:0 7px;font-size:12px;font-weight:600}
+.tag.stk{background:light-dark(#fff1c2,#3b3012);color:light-dark(#7a5a00,#f5d46b)}
+.tag.fd{background:var(--food)}
+/* register */
+.rtop{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}.rtop h3{font-size:19px;color:var(--navy)}
+.rfil{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:700px){.rfil{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rfil input{grid-column:1/-1}}
+.legend{margin:12px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;font-size:12.5px;color:var(--mut)}
+.ic{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;margin-right:8px;font-size:12.5px}
+.ic.none{color:light-dark(#bcc3cf,#4a5568)}.ic.half{color:var(--amb)}.ic.full{color:var(--ok)}.ic.pfull{color:var(--pri)}
+.stp{display:inline-block;border-radius:20px;padding:1px 10px;font-size:12.5px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);white-space:nowrap}
+table.reg tr[data-id]{cursor:pointer}table.reg tr[data-id]:hover td{background:var(--sunk)}
+table.reg tr.off td{color:var(--mut)}table.reg td.id{font-size:12.5px;font-weight:600;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+table.reg tr.gh td{background:var(--sunk);font-weight:600;font-size:13px;color:var(--mut);padding:8px}
+td.icons{white-space:nowrap}
+@media(max-width:700px){
+ table.reg thead{display:none}
+ table.reg tr[data-id]{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+ table.reg tr[data-id] td{border:0;padding:0}
+ table.reg td.c-id{grid-row:1;grid-column:1;padding-top:2px}
+ table.reg td.c-nm{grid-row:1;grid-column:2}
+ table.reg td.c-g{grid-row:1;grid-column:3;text-align:right}
+ table.reg td.c-ar{grid-row:2;grid-column:2/4;font-size:13px;color:var(--mut)}
+ table.reg td.c-ar .who{display:inline}table.reg td.c-ar .who::before{content:" • "}
+ table.reg td.c-st{grid-row:3;grid-column:2}
+ table.reg td.c-ic{grid-row:3;grid-column:3;text-align:right}
+ table.reg td.c-ty,table.reg td.c-bm,table.reg td.c-yr,table.reg td.c-hp{display:none}
+ table.reg td.c-nm .who{display:none}
+ table.reg tr.gh{display:block}table.reg tr.gh td{display:block}
+}
+@media(max-width:600px){
+ header h1 small{display:none}.logo{width:34px;height:34px;font-size:11px}
+ .btn.exp .lbl,#bkp .lbl{display:none}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}.stack td.act{padding-inline-start:0;text-align:left}.stack td.act::before{display:none}
+ .kpi{flex:0 0 140px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.hbtns{display:flex;gap:8px;align-items:center}#bkp{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none}#dmsg{white-space:pre-line}
+.btn.del-m{color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,var(--line))}.btn.del-m:hover{background:var(--red-soft)}
+
+body.locked header,body.locked main{display:none}
+.lg{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lg-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px #0001;padding:28px;width:100%;max-width:400px}
+.lg-card h2{margin:0 0 6px;font-size:22px;color:var(--navy)}.lg-card p{color:var(--mut);margin:0 0 16px}
+.lg-card .f{margin-bottom:12px}.lg-card .btn{width:100%}
+.lg-err{color:var(--red);min-height:1.4em;font-size:14px;margin-top:10px}
+.lg-brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+#who{font-size:13px;color:var(--mut);white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+#logout{white-space:nowrap}
+@media(max-width:600px){#who{display:none}#logout{padding:6px 10px;font-size:13px}header .btn,header button{padding:6px 10px}}
+.lg[hidden],#gate[hidden],#login[hidden]{display:none!important}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body class="locked">
+<div class="lg" id="login" hidden><div class="lg-card">
+ <div class="lg-brand"><span class="logo" aria-hidden="true">SMC</span><b>ข้อมูลเครื่องจักรและอะไหล่</b></div>
+ <h2>เข้าสู่ระบบ</h2><p>ใช้ชื่อผู้ใช้และรหัสผ่านที่ได้รับจากแอดมิน</p>
+ <form id="lg-form" autocomplete="on">
+  <div class="f"><label for="lg-user">ชื่อผู้ใช้</label><input id="lg-user" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+  <div class="f"><label for="lg-pass">รหัสผ่าน</label><input id="lg-pass" type="password" autocomplete="current-password"></div>
+  <button class="btn pri" id="lg-btn" type="submit">เข้าสู่ระบบ</button>
+  <div class="lg-err" id="lg-err" role="alert"></div>
+ </form></div></div>
+<div class="lg" id="gate" hidden><div class="lg-card" id="gate-box"></div></div>
+<header>
+ <div class="top">
+  <div class="brand"><span class="logo" aria-hidden="true">SMC</span><h1>ข้อมูลเครื่องจักรและอะไหล่<small>ทะเบียนเครื่องจักร SMC • บันทึกอัตโนมัติ ทุกคนเห็นข้อมูลชุดเดียวกัน</small></h1></div>
+  <div class="hbtns"><span id="who"></span><button class="btn" id="bkp" aria-label="สำรอง / กู้คืนข้อมูล" title="สำรอง / กู้คืนข้อมูล"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><ellipse cx="10" cy="5" rx="6" ry="2.5"/><path d="M4 5v10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5M4 10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5"/></svg><span class="lbl">สำรองข้อมูล</span></button><button class="btn exp" id="exp" aria-label="Export Excel"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 14.5V16a1 1 0 001 1h10a1 1 0 001-1v-1.5"/></svg><span class="lbl">Export Excel</span></button><button class="btn" id="logout" title="ออกจากระบบ">ออก</button></div>
+ </div>
+ <nav class="tabs" role="tablist">
+  <button role="tab" id="t-reg" aria-selected="true">ทะเบียนเครื่องจักร</button>
+  <button role="tab" id="t-fill" aria-selected="false">กรอกข้อมูล</button>
+  <button role="tab" id="t-sum" aria-selected="false">สรุปอะไหล่รวม</button>
+  <button role="tab" id="t-chk" aria-selected="false">จุดตรวจก่อนส่ง</button>
+ </nav>
+</header>
+<main>
+ <div class="banner" id="banner"></div>
+ <div class="kpis" id="kpis"></div>
+ <section id="v-reg"></section>
+ <section id="v-fill" hidden>
+  <div class="wrap">
+   <aside class="side">
+    <div class="filt">
+     <input id="q" type="search" placeholder="ค้นหา ชื่อ / รหัส M001 / รหัสเดิม" aria-label="ค้นหาเครื่อง">
+     <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><select id="fg" aria-label="กลุ่ม"><option value="">ทุกกลุ่ม</option><option value="AA">กลุ่ม AA</option><option value="A">กลุ่ม A</option><option value="B">กลุ่ม B</option><option value="C">กลุ่ม C</option><option value="-">ยังไม่ระบุกลุ่ม</option></select><select id="so" aria-label="เรียงตาม"><option value="g">เรียง A→B→C</option><option value="a">เรียงตามตำแหน่ง</option></select></div>
+     <select id="fa" aria-label="ตำแหน่ง"><option value="">ทุกตำแหน่ง</option></select>
+     <div class="chips" id="fs"></div>
+    </div>
+    <div class="list" id="list"></div>
+    <div style="padding:10px;border-top:1px solid var(--line)"><button class="btn" id="addm" style="width:100%;box-shadow:none;border-style:dashed">+ เพิ่มเครื่องใหม่ (ไม่อยู่ในบัญชี)</button></div>
+   </aside>
+   <div id="detail"></div>
+  </div>
+ </section>
+ <section id="v-sum" hidden></section>
+ <section id="v-chk" hidden></section>
+</main>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="tundo" hidden>เลิกทำ</button></div>
+<div class="dlg" id="dlg"><div><p id="dmsg" style="margin-top:0"></p><div class="f" id="dextra"></div><div class="row"><button class="btn pri" id="dok">ตกลง</button><button class="btn" id="dno">ยกเลิก</button></div></div></div>
+
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
+<script src="config.js?v=1797679326"></script>
+<script>
+window.__startApp=function(RAW){
+
+
+const MASTER=RAW.m, O=RAW.o; O['ประเภทอุปกรณ์']=[...new Set(MASTER.map(m=>m.t).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th')); O['กลุ่ม']=['AA','A','B','C'];O['ไฟฟ้า']=['380V / 3 เฟส','400V / 3 เฟส','220V / 1 เฟส','220V / 3 เฟส','24V DC','12V DC','ไม่ใช้ไฟฟ้า'];
+const HI=g=>g==='AA'||g==='A';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=0)=>Number(n||0).toLocaleString('th-TH',{maximumFractionDigits:d,minimumFractionDigits:0});
+const OFF=['ย้ายไปบางพลี','ยกเลิกใช้งาน'];
+const MF=[
+ ['g','กลุ่มความสำคัญ','sel','กลุ่ม',0,'','AA = สำคัญสูงสุด • A = เสียแล้วหยุดไลน์ • B/C = รองลงมา — กรอกกลุ่ม AA/A ก่อน'],
+ ['st','สถานะเครื่อง','sel','สถานะเครื่อง',0],
+ ['t','ประเภทอุปกรณ์','list','ประเภทอุปกรณ์',0,'เลือก หรือพิมพ์เอง','ค่าเริ่มต้นจัดจากชื่อเครื่อง (แผน PM) ยังไม่ได้ตรวจหน้างาน แก้ให้ตรงได้ เลือกจากรายการ หรือพิมพ์เอง'],
+ ['brand','ยี่ห้อ / ผู้ผลิต','text',null,1,'เช่น Seydelmann, Hitachi'],
+ ['model','รุ่น (Model)','text',null,1,'ดูป้ายข้างเครื่อง / ไม่มีป้าย'],
+ ['year','ปีที่เริ่มใช้งาน (ค.ศ.)','num',null,1,'เช่น 2018'],
+ ['energy','พลังงานที่ใช้','sel','พลังงานที่ใช้',1],
+ ['contact','การสัมผัสอาหาร','sel','การสัมผัสอาหาร',1],
+ ['clean','วิธีทำความสะอาด','sel','วิธีทำความสะอาด',1],
+ ['ccp','จุด CCP / OPRP','sel','จุด CCP / OPRP',1],
+ ['manual','คู่มือ / Parts list','sel','คู่มือ / Parts list',1],
+ ['serial','Serial No.','text',null,2],
+ ['agent','ตัวแทน / ผู้ติดต่อซ่อม','text',null,2,'บริษัท + เบอร์โทร'],
+ ['volt','ไฟฟ้า (V / เฟส)','list','ไฟฟ้า',2,'เลือก หรือพิมพ์เอง','เลือกจากรายการ หรือพิมพ์เองได้ถ้าไม่มีในรายการ'],
+ ['note','หมายเหตุ','text',null,2]];
+const REQM=MF.filter(f=>f[4]===1).map(f=>f[0]);
+const PF=[
+ ['cat','ประเภทอะไหล่','sel','ประเภทอะไหล่',1],
+ ['name','ชื่ออะไหล่','list','names',1,'เช่น ลูกปืนมอเตอร์','ใช้ชื่อเดียวกันทุกเครื่อง เพื่อให้รวมยอดได้'],
+ ['spec','สเปก / Part No. / ยี่ห้อ','list','specs',1,'เช่น 6205-2RS / SKF','ชื่อ + สเปกตรงกัน จะรวมเป็นรายการเดียวในสรุปอะไหล่รวม'],
+ ['qty','จำนวนที่ติดตั้งในเครื่อง','num',null,1],
+ ['unit','หน่วย','list','หน่วย',1],
+ ['cycle','รอบเปลี่ยน (เดือน)','num',null,1,'ว่าง = ไม่คิดการใช้ต่อปี'],
+ ['price','ราคา/หน่วย (บาท)','num',null,1],
+ ['vendor','ตัวแทน / ผู้จำหน่าย','text',null,2],
+ ['contact','การสัมผัสอาหาร','sel','การสัมผัสอาหาร',1],
+ ['grade','มาตรฐานวัสดุ / เกรดอาหาร','list','มาตรฐานวัสดุ / เกรดอาหาร',1,'เลือก หรือพิมพ์เอง','พิมพ์เองได้ เช่น PTFE FDA'],
+ ['sub','ระบบย่อย (ISO 14224)','sel','ระบบย่อย (ISO 14224)',2],
+ ['note','หมายเหตุ','text',null,2]];
+
+let db=null,me=null,userCap=null,dl=null,online=false,readOnly=false;
+let mTch=[];
+let MD={}, P={}, sel=MASTER[0].id, tab='reg', draft=null, fStat='', fArea='', q='', fGrp='', sortBy='g';
+const hot=window.claude?.hot;
+
+/* ---------- helpers ---------- */
+const NZ=s=>String(s??'').trim().toUpperCase().replace(/[\s\u00a0\-._,?~]/g,'').replace(/\*/g,'X');
+const pkey=p=>(p.name||'').trim()?NZ(p.name)+' | '+((p.spec||'').trim()?NZ(p.spec):'(ยังไม่ระบุสเปก)'):'';
+const useYr=p=>(pkey(p)&&+p.cycle>0)?(+p.qty||0)*12/+p.cycle:0;
+const val=p=>useYr(p)*(+p.price||0);
+function machines(){
+  const extra=Object.entries(MD).filter(([k,v])=>v.added&&!MASTER.find(m=>m.id===k)).map(([k,v])=>({id:k,n:v.n,g:v.g||'ยังไม่ระบุ',a:v.a||'',c:v.c||'',t:v.t||'',rm:v.rm||'',hp:v.hp||'',st:'ใช้งาน',note:'',added:true}));
+  return [...MASTER,...extra.sort((a,b)=>a.id.localeCompare(b.id))].map(m=>({...m,...(MD[m.id]||{}),id:m.id}));
+}
+const mById=id=>machines().find(m=>m.id===id);
+let PIX=null,PREF=null;
+const partsOf=id=>{if(PREF!==P){PIX={};for(const p of Object.values(P))(PIX[p.mid]||(PIX[p.mid]=[])).push(p);for(const k in PIX)PIX[k].sort((a,b)=>(a.at||0)-(b.at||0));PREF=P}return PIX[id]||[]};
+const setP=o=>{P=o};
+const isOff=m=>OFF.includes(m.st);
+const activeP=()=>{const off=new Set(machines().filter(isOff).map(m=>m.id));return Object.values(P).filter(p=>!off.has(p.mid))};
+const GR=g=>({AA:0,A:1,B:2,C:3}[g]??4);
+const msort=arr=>sortBy==='g'?[...arr].sort((a,b)=>GR(a.g)-GR(b.g)||a.id.localeCompare(b.id)):arr;
+const gLabel=g=>O['กลุ่ม'].includes(g)?'กลุ่ม '+g:'ยังไม่ระบุกลุ่ม';
+const gTag=(g,long)=>HI(g)?`<span class="gA${g==='AA'?' aa':''}">${long?'กลุ่ม ':''}${g}</span>`:'';
+const mDone=m=>REQM.every(k=>String(m[k]??'').trim()!=='');
+function pWarn(p,all,dc){
+  const w=[];
+  if(!p.cat)w.push('เลือกประเภท');
+  if(!(p.spec||'').trim())w.push('ยังไม่ระบุสเปก');
+  if(!(+p.qty>0))w.push('ใส่จำนวน');
+  if(!(+p.price>0))w.push('ยังไม่มีราคา');
+  if(!p.contact||!(p.grade||'').trim())w.push('เลือกการสัมผัสอาหาร/เกรด');
+  const g=(p.grade||'').trim();
+  if(g.startsWith('อื่นๆ'))w.push('พิมพ์ระบุเกรดวัสดุแทนคำว่าอื่นๆ');
+  if(p.contact==='สัมผัสโดยตรง'&&g.startsWith('ทั่วไป'))w.push('ส่วนสัมผัสอาหารต้องใช้วัสดุเกรดอาหาร');
+  if(p.cat==='น้ำมัน / จาระบี'&&p.contact&&p.contact!=='ไม่สัมผัส'&&!g.startsWith('H1'))w.push('ต้องใช้สารหล่อลื่น H1');
+  const k=pkey(p);
+  if(k&&(dc?dc[p.mid+'|'+k]:(all||Object.values(P)).filter(x=>x.mid===p.mid&&pkey(x)===k).length)>1)w.push('ซ้ำในเครื่องเดียวกัน');
+  return w;
+}
+function toast(msg,undo){
+  $('tmsg').textContent=msg;const b=$('tundo');b.hidden=!undo;b.onclick=()=>{undo();$('toast').style.display='none'};
+  $('toast').style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.display='none',undo?7000:2500);
+}
+function ask(msg,extraHtml,close){return new Promise(res=>{$('dmsg').textContent=msg;$('dok').hidden=!!close;$('dno').textContent=close||'ยกเลิก';$('dextra').innerHTML=extraHtml||'';$('dlg').style.display='flex';
+  const done=v=>{$('dlg').style.display='none';res(v)};
+  $('dok').onclick=()=>done(true);$('dno').onclick=()=>done(false);setTimeout(()=>($('dextra').querySelector('input')||$('dok')).focus(),30)})}
+function banner(t){const b=$('banner');b.textContent=t||'';b.style.display=t?'block':'none'}
+
+/* ---------- writes (one at a time per doc) ---------- */
+const q8={};
+const dmerge=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&o[k]&&typeof o[k]==='object'?dmerge(o[k],b[k]):b[k];return o};
+/* patch-based write: update() merges fields so two people editing different fields/parts of one doc don't overwrite each other */
+async function write(path,patch){
+  if(!db){toast('ยังไม่ได้เชื่อมฐานข้อมูล — ข้อมูลนี้จะไม่ถูกบันทึก');return}
+  const s=q8[path]||(q8[path]={busy:false,next:null});
+  s.next=s.next?dmerge(s.next,patch):patch;
+  if(s.busy)return; s.busy=true; pending++;saveState();
+  while(s.next){const j=s.next;s.next=null;
+    const once=async()=>{try{await db.doc(path).update(j)}catch(e){if(e?.code!=='invalid_argument')throw e;const g=await db.doc(path).get();if(g.exists)throw e;await db.doc(path).set(j)}};
+    try{await once();okWrite()}catch(e){if(e?.code==='unavailable'||e?.code==='resource_exhausted'){await new Promise(r=>setTimeout(r,1200+Math.random()*1500));try{await once();okWrite()}catch(e2){fail(e2)}}else fail(e)}}
+  s.busy=false; pending--;saveState();
+}
+let pending=0;
+function saveState(){const e=document.getElementById('msaved');if(e&&tab==='fill')e.textContent=pending?'กำลังบันทึก…':'บันทึกแล้ว ✓'}
+const draftDirty=()=>draft&&PF.some(f=>String(draft[f[0]]??'').trim()!==''&&String(draft[f[0]]??'')!==String((draft.id&&P[draft.id]?.[f[0]])??''));
+addEventListener('beforeunload',e=>{if(pending||Object.keys(mPatch).length||draftDirty()){e.preventDefault();e.returnValue=''}});
+let failBanner=false;
+function okWrite(){if(failBanner){failBanner=false;banner('')}}
+function fail(e){failBanner=true;
+  if(e?.code==='invalid_argument')banner(readOnly?'บัญชีนี้ดูข้อมูลได้อย่างเดียว แก้ไขไม่ได้ — ติดต่อแอดมิน':'บันทึกไม่สำเร็จ (หมดเวลาเข้าสู่ระบบหรือไม่มีสิทธิ์) — รีเฟรชหน้าแล้วเข้าสู่ระบบใหม่');
+  else if(e?.code==='quota_exceeded')banner('พื้นที่เก็บข้อมูลเต็ม บันทึกไม่ได้ — แจ้งผู้ดูแล');
+  else banner('บันทึกไม่สำเร็จ ('+(e?.code||'error')+') ลองใหม่อีกครั้ง');
+}
+
+/* ---------- KPIs ---------- */
+function kpis(){
+  const ms=machines().filter(m=>!isOff(m));
+  const done=ms.filter(mDone).length, withP=ms.filter(m=>partsOf(m.id).length).length;
+  const ps=activeP(), tot=ps.reduce((s,p)=>s+val(p),0);
+  const types=new Set(ps.map(pkey).filter(Boolean)).size;
+  const aAll=ms.filter(m=>HI(m.g)), aDone=aAll.filter(m=>mDone(m)&&partsOf(m.id).length).length;
+  $('kpis').innerHTML=[
+    [done+'/'+ms.length,'เครื่องข้อมูลครบ',done/ms.length],
+    [withP+'/'+ms.length,'เครื่องมีอะไหล่',withP/ms.length],
+    [aDone+'/'+aAll.length,'กลุ่ม AA/A ครบ (เครื่อง+อะไหล่)',aAll.length?aDone/aAll.length:0],
+    [fmt(ps.length),'รายการ → '+fmt(types)+' ชนิด'],
+    [fmt(tot),'บาท/ปี (มูลค่าใช้)']].map(([b,s,r])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span>${r!=null?`<div class="bar"><i style="width:${Math.round(r*100)}%"></i></div>`:''}</div>`).join('');
+}
+
+/* ---------- list ---------- */
+function list(){
+  const ms=machines();
+  const ql=q.trim().toLowerCase();
+  const f=msort(ms).filter(m=>(!fArea||m.a===fArea)&&(!fGrp||(fGrp==='-'?!O['กลุ่ม'].includes(m.g):m.g===fGrp))&&(!ql||[m.id,m.n,m.c,m.t,m.brand,m.model].join(' ').toLowerCase().includes(ql))&&
+    (!fStat||(fStat==='todo'&&!isOff(m)&&!mDone(m))||(fStat==='nop'&&!isOff(m)&&!partsOf(m.id).length)||(fStat==='done'&&mDone(m)&&partsOf(m.id).length)));
+  let h='',last=null;
+  for(const m of f){
+    const hd=sortBy==='g'?gLabel(m.g):(m.a||'ไม่ระบุตำแหน่ง');
+    if(hd!==last){h+=`<div class="ah">${esc(hd)} <span style="font-weight:500">(${f.filter(x=>(sortBy==='g'?gLabel(x.g):(x.a||'ไม่ระบุตำแหน่ง'))===hd).length})</span></div>`;last=hd}
+    const n=partsOf(m.id).length, d=mDone(m);
+    h+=`<button class="mi${isOff(m)?' off':''}" data-id="${esc(m.id)}" aria-current="${m.id===sel}">
+      <span class="id">${esc(m.id)}</span><span class="nm">${esc(m.n)}</span>
+      <span class="st">${gTag(m.g)}<span title="${d?'ข้อมูลเครื่องครบ':'ข้อมูลเครื่องยังไม่ครบ'}"><span class="dot ${d?'ok':REQM.some(k=>m[k])?'half':''}"></span></span><span>${n?n+' ชิ้น':''}</span></span>
+      <span class="sub">${esc(isOff(m)?m.st:(sortBy==='g'?m.a+' • '+(m.t||''):(m.t||'')))}</span></button>`;
+  }
+  $('list').innerHTML=h||'<div class="empty">ไม่พบเครื่อง</div>';
+}
+function chips(){
+  const c=[['','ทั้งหมด'],['todo','ข้อมูลเครื่องยังไม่ครบ'],['nop','ยังไม่มีอะไหล่'],['done','ครบแล้ว']];
+  $('fs').innerHTML=c.map(([k,t])=>`<button class="chip" data-k="${k}" aria-pressed="${fStat===k}">${t}</button>`).join('');
+}
+
+/* ---------- detail ---------- */
+function opts(key,v,blank=true){const L=O[key]||[];return (blank?'<option value=""></option>':'')+[...L,...(v&&!L.includes(v)?[v]:[])].map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}
+function fieldHtml(f,v,pre,tch){
+  const [k,lab,type,src,req,ph,tip]=f; const id=pre+k; const cls=req===2?'o':'r';
+  const P_=ph?` placeholder="${esc(ph)}"`:'';
+  let inp;
+  if(type==='sel')inp=`<select id="${id}" data-k="${k}">${opts(src,v)}</select>`;
+  else if(type==='list')inp=`<input id="${id}" data-k="${k}" list="dl-${pre}${k}" value="${esc(v)}" autocomplete="off"${src!=='names'&&src!=='specs'?' data-pick="1"':''}${P_}><datalist id="dl-${pre}${k}"></datalist>`;
+  else inp=`<input id="${id}" data-k="${k}" ${type==='num'?'type="number" inputmode="decimal" min="0" step="any"':''} value="${esc(v)}"${P_}>`;
+  const miss=req===1&&tch&&tch.includes(k)&&String(v??'').trim()==='';
+  return `<div class="f ${cls}${miss?' miss':''}${k==='note'?' wide':''}"><label for="${id}">${esc(lab)}${req===1?' <i aria-label="จำเป็น">*</i>':''}${tip?` <button type="button" class="tip" data-tip="${esc(tip)}" title="${esc(tip)}" aria-label="คำอธิบาย">ⓘ</button>`:''}</label>${inp}</div>`;
+}
+const gBadge=m=>{const o=MASTER.find(x=>x.id===m.id);return (HI(m.g)?gTag(m.g,1):`<span class="chip">${esc(gLabel(m.g))}</span>`)+(o&&o.g!==m.g?` <span class="who">(เดิมในบัญชี: ${esc(o.g)})</span>`:'')};
+let whoCache={};
+async function whoName(id){if(!id||!userCap)return '';if(whoCache[id]==null){const ps=await userCap.profiles([id]);whoCache[id]=ps[id]?.name||''}return whoCache[id]}
+function detail(){
+  const m=mById(sel); if(!m){$('detail').innerHTML='';return}
+  const ps=partsOf(m.id), tot=ps.reduce((s,p)=>s+val(p),0);
+  $('detail').innerHTML=`
+  <div class="card">
+   <div class="mhead"><span class="code">${esc(m.id)}</span><h2 id="mname">${esc(m.n)}</h2><span id="gbadge">${gBadge(m)}</span></div>
+   <div class="meta"><span>ตำแหน่ง <b>${esc(m.a)}</b></span><span>ประเภท <b>${esc(m.t)}</b></span><span>ห้อง <b>${esc(m.rm||'-')}</b></span><span>HP <b>${esc(m.hp??'-')}</b></span><span>รหัสทรัพย์สินเดิม <b>${esc(m.c||'-')}</b></span></div>
+  </div>
+  ${m.added?`<div class="card"><div class="sec"><h3>ข้อมูลพื้นฐาน <span class="who" style="font-weight:500">เครื่องที่เพิ่มเอง (ไม่อยู่ในบัญชี) แก้ไขได้</span></h3><button class="btn del-m" id="delm" type="button">ลบเครื่องนี้</button></div>
+   <div class="grid" id="aform">
+    <div class="f r"><label for="a-n">ชื่อเครื่องจักร <i>*</i></label><input id="a-n" data-k="n" value="${esc(m.n)}"></div>
+    <div class="f r"><label for="a-a">ตำแหน่ง (พื้นที่)</label><select id="a-a" data-k="a">${[...new Set([...MASTER.map(x=>x.a),m.a].filter(Boolean))].map(a=>`<option${a===m.a?' selected':''}>${esc(a)}</option>`).join('')}</select></div>
+    <div class="f o"><label for="a-rm">ห้อง / ที่ตั้ง</label><input id="a-rm" data-k="rm" value="${esc(m.rm)}" placeholder="เช่น Meat Room"></div>
+    <div class="f o"><label for="a-c">รหัสทรัพย์สินเดิม</label><input id="a-c" data-k="c" value="${esc(m.c)}"></div>
+    <div class="f o"><label for="a-hp">HP</label><input id="a-hp" data-k="hp" type="number" inputmode="decimal" min="0" step="any" value="${esc(m.hp)}"></div>
+   </div></div>`:''}
+  <div class="card">
+   <div class="sec"><h3><span class="step">1</span>ข้อมูลเครื่อง</h3><span class="saved" id="msaved"></span></div>
+   <div class="grid" id="mform">${MF.map(f=>fieldHtml(f,m[f[0]]??'','m-',mTch)).join('')}</div>
+   <p class="legend2"><span><span class="sw"></span>จำเป็น 8 ช่อง</span><span><span class="sw o"></span>ช่องเสริม</span><span>บันทึกอัตโนมัติทันทีที่พิมพ์หรือเลือก</span></p>
+  </div>
+  <div class="card">
+   <div class="sec"><h3><span class="step">2</span>อะไหล่ของเครื่องนี้ <span style="color:var(--mut);font-weight:500;font-size:15px">${ps.length} รายการ • ${fmt(tot)} บาท/ปี</span></h3>
+    <div class="row" style="margin:0"><button class="btn" id="copyp">คัดลอกจากเครื่องอื่น</button><button class="btn pri" id="addp">+ เพิ่มอะไหล่</button></div></div>
+   ${isOff(m)?`<p class="warn">เครื่องนี้สถานะ "${esc(m.st)}" ไม่ต้องกรอกอะไหล่ (อะไหล่ที่มีอยู่จะไม่นับในสรุปและยอดรวม)</p>`:''}
+   <div id="plist"></div><div id="pform"></div>
+  </div>`;
+  for(const f of MF)if(f[2]==='list'){const d=$('dl-m-'+f[0]);if(d)d.innerHTML=(O[f[3]]||[]).map(v=>`<option value="${esc(v)}">`).join('')}
+  plist(); if(draft&&draft.mid===m.id)pform();
+  const ms=$('msaved'); if(m.at){whoName(m.by).then(n=>{ms.textContent='แก้ล่าสุด '+new Date(m.at).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})+(n?' โดย '+n:'')})}
+}
+function plist(){
+  const ps=partsOf(sel);
+  $('plist').innerHTML=ps.length?`<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>ประเภท / ชื่อ</th><th>สเปก</th><th>จำนวน</th><th>รอบ (ด.)</th><th>ราคา</th><th>บาท/ปี</th><th>อาหาร / เกรด</th><th></th></tr></thead><tbody>${ps.map((p,i)=>{const w=pWarn(p);return `<tr class="${p.contact==='สัมผัสโดยตรง'?'food':''}"><td>${i+1}</td><td><b>${esc(p.name)}</b><br><span class="who">${esc(p.cat||'-')}</span></td><td>${esc(p.spec||'-')}</td><td class="n">${fmt(p.qty,2)} ${esc(p.unit||'')}</td><td class="n">${esc(p.cycle||'-')}</td><td class="n">${fmt(p.price,2)}</td><td class="n">${fmt(val(p))}</td><td>${esc(p.contact||'-')}<br><span class="who">${esc(p.grade||'')}</span>${w.length?`<div class="warn">⚠ ${esc(w.join(' • '))}</div>`:''}</td><td class="act"><button data-e="${esc(p.id)}">แก้ไข</button><button class="del" data-d="${esc(p.id)}" aria-label="ลบ ${esc(p.name)}" title="ลบ"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 3.5h5M3.5 6h13M5.5 6l.8 10a1.5 1.5 0 0 0 1.5 1.4h4.4a1.5 1.5 0 0 0 1.5-1.4l.8-10M8.5 9v5.5M11.5 9v5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่มีอะไหล่ กด "+ เพิ่มอะไหล่"</div>';
+}
+function pform(focus){
+  if(!draft){$('pform').innerHTML='';return}
+  $('pform').innerHTML=`<div class="pform"><h4>${draft.id&&P[draft.id]?'แก้ไขอะไหล่':'เพิ่มอะไหล่ใหม่'} · ${esc(sel)}</h4><div class="grid">${PF.map(f=>fieldHtml(f,draft[f[0]]??'','p-',draft._all?PF.map(x=>x[0]):(draft._tch||[]))).join('')}</div>
+   <div class="row"><button class="btn pri" id="psave">บันทึก</button><button class="btn" id="psave2">บันทึกและเพิ่มต่อ</button><button class="btn" id="pcancel">ยกเลิก</button></div>
+   <div class="warn" id="pwarn" style="margin-top:10px" aria-live="polite"></div></div>`;
+  fillLists(); pwarn();
+  if(!focus)return;
+  const first=$('p-'+(draft.cat?'name':'cat')); first&&first.focus({preventScroll:false}); $('pform').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function fillLists(){
+  const ps=Object.values(P);
+  const names=[...new Set(ps.map(p=>(p.name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));
+  const nm=NZ(draft?.name);
+  const specs=[...new Set(ps.filter(p=>!nm||NZ(p.name)===nm).map(p=>(p.spec||'').trim()).filter(Boolean))].sort();
+  const put=(id,arr)=>{const d=$(id);if(d)d.innerHTML=arr.map(v=>`<option value="${esc(v)}">`).join('')};
+  put('dl-p-name',names);put('dl-p-spec',specs);put('dl-p-unit',O['หน่วย']);put('dl-p-grade',O['มาตรฐานวัสดุ / เกรดอาหาร']);
+}
+const WK={'เลือกประเภท':['cat'],'ยังไม่ระบุสเปก':['spec'],'ใส่จำนวน':['qty'],'ยังไม่มีราคา':['price'],'เลือกการสัมผัสอาหาร/เกรด':['contact','grade'],'ใส่ชื่ออะไหล่':['name']};
+function pwarn(){
+  if(!draft)return; const d={...draft,mid:sel}; const others={...P}; if(d.id)delete others[d.id];
+  const tch=d._all||d.id?PF.map(x=>x[0]):(d._tch||[]);
+  let w=pWarn(d,[...Object.values(others),d]);
+  if(!(d.name||'').trim())w.unshift('ใส่ชื่ออะไหล่');
+  w=w.filter(x=>!WK[x]||WK[x].some(k=>tch.includes(k)));
+  $('pwarn').textContent=w.length?'⚠ '+w.join(' • '):'';
+  const k=pkey(d); const same=k?Object.values(others).filter(x=>pkey(x)===k&&x.mid!==sel):[];
+  if(same.length)$('pwarn').innerHTML+=`<div class="ok">✓ รวมกับอะไหล่เดียวกันใน ${same.length} เครื่อง</div>`;
+  for(const f of PF)if(f[4]===1){const e=$('p-'+f[0])?.closest('.f');e&&e.classList.toggle('miss',tch.includes(f[0])&&String(d[f[0]]??'').trim()==='')}
+}
+async function savePart(again){
+  const d={...draft}; if(!(d.name||'').trim()){draft._all=1;pwarn();toast('ใส่ชื่ออะไหล่ก่อนบันทึก');$('p-name').focus();return}
+  const id=d.id||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  const rec={mid:sel};for(const f of PF){let v=d[f[0]];if(f[2]==='num')v=v===''||v==null?'':+v;else v=String(v??'').trim();rec[f[0]]=v}
+  rec.id=id;rec.at=d.at||Date.now();rec.up=Date.now();rec.by=me||'';
+  P={...P,[id]:rec}; draft=again?{cat:rec.cat,contact:rec.contact,grade:rec.grade,unit:rec.unit,sub:rec.sub}:null;
+  refresh(); pform(again); toast(again?'บันทึกแล้ว เพิ่มรายการถัดไปได้เลย':'บันทึกแล้ว');
+  write('pm/'+sel,{items:{[id]:rec}});
+}
+async function delPart(id){
+  const p=P[id];if(!p)return;
+  if(!await ask(`ลบ "${p.name}${p.spec?' '+p.spec:''}" ออกจาก ${p.mid}?`))return;
+  const np={...P};delete np[id];P=np;refresh();write('pm/'+p.mid,{items:{[id]:null}});
+  toast('ลบแล้ว',()=>{P={...P,[id]:p};refresh();write('pm/'+p.mid,{items:{[id]:p}})});
+}
+async function delMachine(id){
+  const m=mById(id);if(!m||!m.added)return;
+  const ps=partsOf(id);
+  if(!await ask(`ลบเครื่อง ${id} ${m.n}${ps.length?` และอะไหล่ ${ps.length} รายการ`:''} ออกจากระบบ?`))return;
+  if(!db){toast('ยังไม่ได้เชื่อมฐานข้อมูล');return}
+  clearTimeout(mTimers[id]);delete mPatch[id];
+  const mrec={...MD[id]}, items={};for(const p of ps)items[p.id]={...p};
+  try{await db.doc('machines/'+id).delete();await db.doc('pm/'+id).delete()}catch(e){fail(e);return}
+  const nm={...MD};delete nm[id];MD=nm;const np={...P};for(const p of ps)delete np[p.id];P=np;
+  sel=(MASTER.find(x=>HI(x.g))||MASTER[0]).id;draft=null;refresh();detail();
+  toast('ลบ '+id+' แล้ว',async()=>{MD={...MD,[id]:mrec};P={...P,...items};refresh();
+    await write('machines/'+id,mrec);if(ps.length)await write('pm/'+id,{items});choose(id)});
+}
+async function copyParts(){
+  const ms=machines().filter(m=>m.id!==sel&&partsOf(m.id).length);
+  if(!ms.length){toast('ยังไม่มีเครื่องอื่นที่มีอะไหล่');return}
+  const ok=await ask('คัดลอกอะไหล่ทั้งหมดจากเครื่องไหน มาใส่เครื่อง '+sel+'? (แก้/ลบทีหลังได้)',`<select id="cpsrc" style="min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px">${ms.map(m=>`<option value="${esc(m.id)}">${esc(m.id+' | '+m.n+' ('+partsOf(m.id).length+')')}</option>`).join('')}</select>`);
+  if(!ok)return; const src=$('cpsrc').value; let n=0;
+  const add={};for(const p of partsOf(src)){const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+n;add[id]={...p,id,mid:sel,at:Date.now()+n,up:Date.now(),by:me||''};n++}
+  P={...P,...add};write('pm/'+sel,{items:add});
+  refresh();toast('คัดลอก '+n+' รายการแล้ว ตรวจจำนวน/ราคาให้ตรงเครื่องนี้');
+}
+const mTimers={},mPatch={};
+function mChange(k,v){
+  const m=mById(sel); const cur={...(MD[sel]||{})};
+  cur[k]=k==='year'||(k==='hp'&&cur.added)?(v===''?'':+v):v; cur.at=Date.now(); cur.by=me||'';
+  MD[sel]=cur; $('msaved').textContent='กำลังบันทึก…';
+  const id=sel; clearTimeout(mTimers[id]); (mPatch[id]||(mPatch[id]={}))[k]=cur[k];mPatch[id].at=cur.at;mPatch[id].by=cur.by;
+  mTimers[id]=setTimeout(async()=>{const pt=mPatch[id];delete mPatch[id];await write('machines/'+id,pt);kpis();list();},500);
+  const e=$('m-'+k)?.closest('.f'); if(e&&mTch.includes(k))e.classList.toggle('miss',String(v).trim()==='');
+}
+
+/* ---------- summary ---------- */
+function merged(){
+  const g=new Map(), MM=new Map(machines().map(m=>[m.id,m]));
+  for(const p of activeP()){const k=pkey(p);if(!k)continue;
+    if(!g.has(k))g.set(k,{k,cat:p.cat,name:p.name.trim(),spec:(p.spec||'').trim()||'(ยังไม่ระบุสเปก)',unit:p.unit,grade:p.grade,ms:new Set(),qty:0,use:0,val:0,pr:[],fd:0,A:new Set(),ns:NZ(p.spec)});
+    const r=g.get(k);r.ms.add(p.mid);r.qty+=+p.qty||0;r.use+=useYr(p);r.val+=val(p);if(+p.price>0)r.pr.push(+p.price);
+    r.fd=Math.max(r.fd,p.contact==='สัมผัสโดยตรง'?2:(p.contact||'').startsWith('อาจ')?1:0);
+    const m=MM.get(p.mid);if(HI(m?.g))r.A.add(p.mid);}
+  const rows=[...g.values()];
+  const ci=c=>{const i=O['ประเภทอะไหล่'].indexOf(c);return i<0?99:i};
+  rows.sort((a,b)=>ci(a.cat)-ci(b.cat)||a.k.localeCompare(b.k));
+  const NSC={};for(const r of rows)if(r.ns&&r.spec!=='(ยังไม่ระบุสเปก)')NSC[r.ns]=(NSC[r.ns]||0)+1;
+  for(const r of rows){r.avg=r.pr.length?r.pr.reduce((a,b)=>a+b,0)/r.pr.length:0;r.food=['ไม่สัมผัส','อาจสัมผัส','สัมผัสโดยตรง'][r.fd];
+    r.stock=r.A.size?'สำรองในคลัง (ใช้กับกลุ่ม AA/A)':r.fd===2?'สำรองในคลัง (สัมผัสอาหาร)':r.ms.size>=3?`สำรองในคลัง (ใช้ร่วม ${r.ms.size} เครื่อง)`:'สั่งเมื่อใช้';
+    const sm=r.ns&&r.spec!=='(ยังไม่ระบุสเปก)'?NSC[r.ns]-1:0;
+    r.dup=sm?`สเปกเดียวกับอีก ${sm} ชนิด (ชื่อต่างกัน) ตรวจว่าเป็นอะไหล่เดียวกันหรือไม่`:'';
+    r.mnames=[...r.ms].map(id=>{const m=MM.get(id);return m?m.id+' '+m.n:id});}
+  return rows;
+}
+function summary(){
+  const rows=merged(); const tot=rows.reduce((s,r)=>s+r.val,0);
+  $('v-sum').innerHTML=`<div class="card"><div class="sec"><h3>อะไหล่รวมทุกเครื่อง · ${rows.length} ชนิด · ${fmt(tot)} บาท/ปี</h3><input id="sq" type="search" placeholder="ค้นหาอะไหล่" style="min-height:42px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px"></div>
+  <p class="who" style="margin-top:0">ชื่อ + สเปก ตรงกันจะรวมเป็นบรรทัดเดียว โดยไม่สนตัวพิมพ์เล็ก/ใหญ่ ช่องว่าง ขีด จุด (เช่น 6205-2RS = 6205 2rs)</p>
+  <div class="scroll"><table class="stack sum"><thead><tr><th>#</th><th>ประเภท</th><th>ชื่ออะไหล่</th><th>สเปก</th><th>เครื่อง</th><th>ติดตั้งรวม</th><th>ใช้/ปี</th><th>ราคาเฉลี่ย</th><th>บาท/ปี</th><th>การสัมผัส / เกรด</th><th>แนะนำการสำรอง</th></tr></thead><tbody id="sbody"></tbody></table></div></div>`;
+  const draw=()=>{const s=($('sq').value||'').toLowerCase();
+    $('sbody').innerHTML=rows.filter(r=>!s||(r.name+' '+r.spec+' '+r.cat).toLowerCase().includes(s)).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.cat||'-')}</td><td><b>${esc(r.name)}</b>${r.dup?`<div class="warn">⚠ ${esc(r.dup)}</div>`:''}</td><td>${esc(r.spec)}</td><td title="${esc(r.mnames.join(', '))}">${r.ms.size} · <span class="who">${esc(r.mnames.slice(0,2).join(', '))}${r.ms.size>2?' …':''}</span></td><td class="n">${fmt(r.qty,2)} ${esc(r.unit||'')}</td><td class="n">${fmt(r.use,1)}</td><td class="n">${fmt(r.avg,2)}</td><td class="n"><b>${fmt(r.val)}</b></td><td>${r.fd===2?`<span class="tag fd">${r.food}</span>`:esc(r.food)}<br><span class="who">${esc(r.grade||'')}</span></td><td>${r.stock.startsWith('สำรอง')?`<span class="tag stk">${esc(r.stock)}</span>`:esc(r.stock)}</td></tr>`).join('')||'<tr><td colspan="11" class="empty">ยังไม่มีข้อมูลอะไหล่</td></tr>'};
+  $('sq').oninput=draw;draw();
+}
+
+/* ---------- checks ---------- */
+function checks(){
+  const ps=activeP(), ms=[...machines()].filter(m=>!isOff(m)).sort((a,b)=>GR(a.g)-GR(b.g)||a.id.localeCompare(b.id)), rows=merged();
+  const DC={};for(const p of ps){const k=pkey(p);if(k)DC[p.mid+'|'+k]=(DC[p.mid+'|'+k]||0)+1}
+  const W=ps.map(p=>({p,w:pWarn(p,null,DC)}));
+  const pc=(t,test)=>({t,items:W.filter(x=>x.w.some(test)).map(x=>({id:x.p.mid,l:x.p.mid+' '+x.p.name})),u:'แถว'});
+  return [
+   pc('ยังไม่เลือกประเภทอะไหล่',w=>w==='เลือกประเภท'),
+   pc('ยังไม่ระบุสเปก',w=>w==='ยังไม่ระบุสเปก'),
+   pc('ยังไม่ใส่จำนวน',w=>w==='ใส่จำนวน'),
+   pc('ยังไม่มีราคา',w=>w==='ยังไม่มีราคา'),
+   pc('ยังไม่เลือกการสัมผัสอาหาร / เกรดวัสดุ',w=>w.startsWith('เลือกการสัมผัส')),
+   pc('วัสดุไม่ตรงเกรดอาหาร / ไม่ใช่ H1',w=>/เกรดอาหาร|H1|อื่นๆ/.test(w)),
+   pc('อะไหล่ซ้ำในเครื่องเดียวกัน',w=>w==='ซ้ำในเครื่องเดียวกัน'),
+   {t:'สเปกเดียวกันแต่ตั้งชื่อต่างกัน',u:'ชนิด',items:rows.filter(r=>r.dup).map(r=>({id:[...r.ms][0],l:r.name+' '+r.spec}))},
+   {t:'เครื่องที่ข้อมูลเครื่องยังไม่ครบ',u:'เครื่อง',items:ms.filter(m=>!mDone(m)).map(m=>({id:m.id,l:(HI(m.g)?'['+m.g+'] ':'')+m.id+' '+m.n}))},
+   {t:'เครื่องที่ยังไม่มีข้อมูลอะไหล่',u:'เครื่อง',items:ms.filter(m=>!partsOf(m.id).length).map(m=>({id:m.id,l:(HI(m.g)?'['+m.g+'] ':'')+m.id+' '+m.n}))}];
+}
+function chkView(){
+  const C=checks(), bad=C.filter(c=>c.items.length).length;
+  $('v-chk').innerHTML=`<div class="card"><div class="status ${bad?'bad':'good'}">${bad?'ยังมี '+bad+' หัวข้อที่ต้องแก้':'✓ พร้อมส่ง'}</div><p class="who">คลิกชื่อเพื่อไปที่เครื่องนั้น</p>${C.map(c=>`<div class="ck ${c.items.length?'bad':'good'}"><span>${esc(c.t)}</span><b class="cnt">${c.items.length?c.items.length+' '+c.u:'✓ 0'}</b>${c.items.length?`<div class="lst">${c.items.slice(0,40).map(x=>`<button data-go="${esc(x.id)}">${esc(x.l)}</button>`).join('')}${c.items.length>40?`<span class="who">และอีก ${c.items.length-40}</span>`:''}</div>`:''}</div>`).join('')}</div>`;
+}
+
+/* ---------- export: styled workbook like Excel v12 (view-only report) ---------- */
+function loadExcelJS(){return window.ExcelJS?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/exceljs.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function exportXlsx(){
+  if(!dl){toast('หน้านี้ยังดาวน์โหลดไฟล์ไม่ได้ในมุมมองนี้ — เปิดหน้าบน claude.ai ด้วยบัญชีในองค์กร');return}
+  const DCX={};for(const p of Object.values(P)){const k=pkey(p);if(k)DCX[p.mid+'|'+k]=(DCX[p.mid+'|'+k]||0)+1}
+  const btn=$('exp'),BTNH=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span class="lbl">กำลังสร้างไฟล์…</span>';
+  try{await loadExcelJS()}catch(e){toast('โหลดตัวสร้างไฟล์ Excel ไม่ได้ ลองใหม่');btn.disabled=false;btn.innerHTML=BTNH;return}
+  try{
+  const wb=new ExcelJS.Workbook(); wb.creator='SMC'; wb.created=new Date();
+  const F='Tahoma', HDR='1F4E78', YEL='FFF2CC', GRN='E2EFDA', GRY='EDEDED', BLU='D9E1F2', ORG='F4B084';
+  const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c}});
+  const font=(sz=10,b=false,c='000000',i=false)=>({name:F,size:sz,bold:b,italic:i,color:{argb:'FF'+c}});
+  const thin={style:'thin',color:{argb:'FFA6A6A6'}}, BOX={top:thin,left:thin,bottom:thin,right:thin};
+  const CEN={horizontal:'center',vertical:'middle',wrapText:true}, MID={vertical:'middle',wrapText:true};
+  const now=new Date(), stamp=now.toLocaleString('th-TH',{dateStyle:'long',timeStyle:'short'});
+  const ms=[...machines()].sort((a,b)=>GR(a.g)-GR(b.g)||a.id.localeCompare(b.id));
+  const gfill=(c,g)=>{if(g==='AA'){c.fill=fill('8B1300');c.font=font(10,true,'FFFFFF')}else if(g==='A'){c.fill=fill('FF7C80');c.font=font(10,true)}};
+  const title=(ws,t,sub,ncol)=>{ws.getCell('A1').value=t;ws.getCell('A1').font=font(14,true,HDR);ws.getCell('A2').value=sub;ws.getCell('A2').font=font(9,false,'595959',true);ws.getRow(1).height=24};
+  const bands=(ws,row,list)=>{for(const [t,a,z,c] of list){ws.mergeCells(row,a,row,z);const x=ws.getCell(row,a);x.value=t;x.font=font(10,true);x.alignment=CEN;for(let j=a;j<=z;j++){ws.getCell(row,j).fill=fill(c);ws.getCell(row,j).border=BOX}}};
+  const head=(ws,row,cols)=>{cols.forEach(([h,w,c],j)=>{const x=ws.getCell(row,j+1);x.value=h;x.font=font(10,true,'FFFFFF');x.fill=fill(c||HDR);x.alignment=CEN;x.border=BOX;ws.getColumn(j+1).width=w});ws.getRow(row).height=40};
+  const page=(ws,rows,ncol)=>{ws.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:rows};ws.views=[{state:'frozen',xSplit:ws.__fx||0,ySplit:ws.__fy||0,showGridLines:false}]};
+
+  /* --- อ่านก่อน --- */
+  const R=wb.addWorksheet('อ่านก่อน',{properties:{tabColor:{argb:'FF1F4E78'}}});
+  R.getColumn(1).width=4;R.getColumn(2).width=34;R.getColumn(3).width=90;
+  const rl=[['ข้อมูลเครื่องจักรและอะไหล่ — SMC',16,true,HDR],['Export จากหน้าเว็บเมื่อ '+stamp+' • ไฟล์นี้ใช้สำหรับเปิดดูและนำเสนอ (ตัวเลขเป็นค่า ณ เวลา Export) • แก้ไขข้อมูลที่หน้าเว็บเท่านั้น',9,false,'595959'],[''],
+    ['ชีตในไฟล์',12,true,HDR],['1) ข้อมูลเครื่องจักร — เครื่องทุกเครื่อง เรียงกลุ่ม AA → A → B → C พร้อมข้อมูลเครื่อง จำนวนอะไหล่ และมูลค่าใช้ต่อปี'],
+    ['2) รายการอะไหล่ — แบ่งบล็อกต่อเครื่อง (แถวสีฟ้า = เครื่อง) กดปุ่ม 1 / 2 มุมซ้ายบนเพื่อยุบ/ขยายดูอะไหล่'],['3) สรุปอะไหล่รวม — อะไหล่ชื่อ+สเปกเดียวกันจากทุกเครื่องรวมเป็นบรรทัดเดียว พร้อมคำแนะนำการสำรอง'],['4) จุดตรวจ — รายการที่ยังต้องแก้ที่หน้าเว็บ'],[''],
+    ['สีในไฟล์',12,true,HDR],['YEL|ช่องจำเป็นของข้อมูลเครื่อง'],['GRN|ช่องเสริม'],['BLU|แถวหัวเครื่องจักรในชีตรายการอะไหล่'],['ORG|อะไหล่ที่สัมผัสอาหารโดยตรง'],['RED|เครื่องกลุ่ม A (แดงเข้ม = AA)']];
+  rl.forEach((r,i)=>{const row=i+1;let [t,sz=10,b=false,c='000000']=r;
+    if(/^(YEL|GRN|BLU|ORG|RED)\|/.test(t)){const k=t.slice(0,3);R.getCell(row,2).fill=fill({YEL,GRN,BLU,ORG,RED:'FF7C80'}[k]);R.getCell(row,2).border=BOX;R.getCell(row,3).value=t.slice(4);R.getCell(row,3).font=font(10);return}
+    R.mergeCells(row,2,row,3);const x=R.getCell(row,2);x.value=t;x.font=font(sz,b,c);x.alignment={vertical:'middle',wrapText:true}});
+  R.views=[{showGridLines:false}];R.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0};
+
+  /* --- ข้อมูลเครื่องจักร --- */
+  const M=wb.addWorksheet('ข้อมูลเครื่องจักร',{properties:{tabColor:{argb:'FF70AD47'}}});
+  const mcols=[['รหัสเครื่อง',8,'595959'],['ชื่อเครื่องจักร',30,'595959'],['กลุ่ม',7,'595959'],['ตำแหน่ง (พื้นที่)',18,'595959'],['รหัสทรัพย์สินเดิม',15,'595959'],['ประเภทอุปกรณ์',22,'595959'],['ห้อง / ที่ตั้ง',18,'595959'],['HP',6,'595959'],['สถานะเครื่อง',13,HDR],
+    ...MF.filter(f=>f[4]===1).map(f=>[f[1],15,HDR]),...MF.filter(f=>f[4]===2).map(f=>[f[1],16,'548235']),['จำนวนรายการอะไหล่',10,'595959'],['มูลค่าอะไหล่ใช้ต่อปี (บาท)',13,'595959']];
+  title(M,'ข้อมูลเครื่องจักร SMC',`${ms.length} เครื่อง • เรียงกลุ่ม AA → A → B → C • Export ${stamp}`);
+  const nReq=MF.filter(f=>f[4]===1).length, nOpt=MF.filter(f=>f[4]===2).length;
+  bands(M,4,[['ข้อมูลหลักของเครื่อง',1,4,BLU],['ข้อมูลอ้างอิงจากบัญชีเครื่องจักร',5,8,BLU],['สถานะ',9,9,'FFE699'],['ข้อมูลเครื่อง (ช่องจำเป็น)',10,9+nReq,'FFE699'],['ช่องเสริม',10+nReq,9+nReq+nOpt,'C6E0B4'],['สรุปจากรายการอะไหล่',10+nReq+nOpt,11+nReq+nOpt,GRY]]);
+  head(M,5,mcols);
+  const reqK=MF.filter(f=>f[4]===1).map(f=>f[0]), optK=MF.filter(f=>f[4]===2).map(f=>f[0]);
+  ms.forEach((m,i)=>{const r=6+i, ps=partsOf(m.id), v=ps.reduce((s,p)=>s+val(p),0);
+    const vals=[m.id,m.n,m.g,m.a,m.c,m.t,m.rm,m.hp??'',m.st||'',...reqK.map(k=>m[k]??''),...optK.map(k=>m[k]??''),ps.length||'',v||''];
+    vals.forEach((x,j)=>{const c=M.getCell(r,j+1);c.value=x===''?null:x;c.border=BOX;c.font=font(j<2?10:9,j<2);c.alignment={vertical:'middle',wrapText:[1,3,5,6].includes(j)||j>=9,horizontal:[0,2,7,8].includes(j)||j>=vals.length-2?'center':undefined};
+      if(j>=9&&j<9+nReq)c.fill=fill(YEL);else if(j>=9+nReq&&j<9+nReq+nOpt)c.fill=fill(GRN);else if(j<4)c.fill=fill('F7F7F7')});
+    gfill(M.getCell(r,3),m.g);
+    M.getCell(r,vals.length).numFmt='#,##0';
+    if(isOff(m))for(let j=1;j<=vals.length;j++)M.getCell(r,j).font=font(9,false,'808080',true)});
+  M.autoFilter={from:{row:5,column:1},to:{row:5+ms.length,column:mcols.length}};
+  M.__fx=2;M.__fy=5;page(M,'5:5');
+
+  /* --- รายการอะไหล่ (บล็อกต่อเครื่อง) --- */
+  const I=wb.addWorksheet('รายการอะไหล่',{properties:{tabColor:{argb:'FFFFC000'},outlineProperties:{summaryBelow:false,summaryRight:false}}});
+  const pcols=[['ลำดับ',6,'595959'],['เครื่องจักร',30,'595959'],['รหัสเครื่องเดิม',14,'595959'],['ตำแหน่ง',15,'595959'],['กลุ่ม',6,'595959'],
+    ...PF.map(f=>[f[1].replace(' (ISO 14224)',''),{cat:20,name:26,spec:24,qty:9,unit:7,cycle:9,price:11,vendor:20,contact:18,grade:22,sub:18,note:20}[f[0]],f[4]===1?HDR:'548235']),
+    ['ใช้ต่อปี',9,'595959'],['มูลค่าใช้ต่อปี (บาท)',12,'595959'],['ตรวจสอบ',36,'595959']];
+  const ps0=Object.values(P);
+  title(I,'รายการอะไหล่ — SMC',`1 แถว = อะไหล่ 1 รายการของเครื่อง 1 เครื่อง • ${ps0.length} รายการ • กดปุ่ม 1/2 มุมซ้ายบนเพื่อยุบ/ขยาย • Export ${stamp}`);
+  bands(I,4,[['ข้อมูลเครื่องจักร',1,5,BLU],['ข้อมูลอะไหล่',6,6+PF.length-1,GRN],['คำนวณอัตโนมัติ',6+PF.length,8+PF.length,GRY]]);
+  head(I,5,pcols);
+  const NC=pcols.length, iContact=5+PF.findIndex(f=>f[0]==='contact')+1;
+  let r=6;
+  for(const m of ms){const ps=partsOf(m.id), v=ps.reduce((s,p)=>s+val(p),0);
+    const hv=['▼',m.id+' | '+m.n,null,null,m.g,[m.a,m.t,m.rm,m.c?'รหัสเดิม '+m.c:'',isOff(m)?m.st:''].filter(Boolean).join(' • ')];
+    for(let j=1;j<=NC;j++){const c=I.getCell(r,j);c.fill=fill(BLU);c.font=font(10,true,HDR);c.border={top:{style:'medium',color:{argb:'FF1F4E78'}},bottom:thin};c.alignment={vertical:'middle'}}
+    hv.forEach((x,j)=>{I.getCell(r,j+1).value=x||null});I.mergeCells(r,2,r,4);I.getCell(r,1).alignment=CEN;I.getCell(r,5).alignment=CEN;gfill(I.getCell(r,5),m.g);
+    const t=I.getCell(r,NC);t.value=`${ps.length} รายการ • ${fmt(v)} บาท/ปี`;t.font=font(9,true,HDR);t.alignment={horizontal:'right',vertical:'middle'};
+    I.getRow(r).height=20;r++;
+    ps.forEach((p,k)=>{const w=pWarn(p,null,DCX);const vals=[k+1,m.id+' | '+m.n,m.c,m.a,m.g,...PF.map(f=>p[f[0]]===''?null:p[f[0]]??null),Math.round(useYr(p)*100)/100,Math.round(val(p)),w.join('; ')];
+      vals.forEach((x,j)=>{const c=I.getCell(r,j+1);c.value=x===''?null:x;c.border=BOX;c.font=font(j<5?9:10,false,j>0&&j<5?'808080':'000000');c.alignment={vertical:'middle',wrapText:[6,7,NC-1].includes(j)||j===NC-1,horizontal:[0,4,8,9,10].includes(j)?'center':undefined}});
+      I.getCell(r,NC).font=font(9,false,'C00000');
+      for(const j of [9,11])I.getCell(r,j).numFmt='#,##0.##';I.getCell(r,12).numFmt='#,##0.00';I.getCell(r,NC-1).numFmt='#,##0';I.getCell(r,NC-2).numFmt='#,##0.0';
+      if(p.contact==='สัมผัสโดยตรง')for(const j of [iContact,iContact+1])I.getCell(r,j).fill=fill(ORG);
+      I.getRow(r).outlineLevel=1;r++});
+  }
+  I.autoFilter={from:{row:5,column:1},to:{row:r-1,column:NC}};
+  I.__fx=2;I.__fy=5;page(I,'5:5');
+
+  /* --- สรุปอะไหล่รวม --- */
+  const S=wb.addWorksheet('สรุปอะไหล่รวม',{properties:{tabColor:{argb:'FF1F4E78'}}});
+  const rows=merged(), tot=rows.reduce((s,x)=>s+x.val,0), stk=rows.filter(x=>x.stock.startsWith('สำรอง'));
+  title(S,'สรุปอะไหล่รวมทุกเครื่อง — SMC','อะไหล่ที่ชื่อ + สเปกตรงกันรวมเป็น 1 บรรทัด (ไม่สนตัวพิมพ์เล็ก/ใหญ่ ช่องว่าง ขีด จุด) • เรียงตามประเภทอะไหล่ • Export '+stamp);
+  const act=ms.filter(m=>!isOff(m));
+  const kp=[['เครื่องในทะเบียน (ใช้งาน/ไม่ใช้งาน/ชำรุด)',act.length],['เครื่องกลุ่ม AA / A',act.filter(m=>HI(m.g)).length],['รายการอะไหล่ (แถว)',ps0.length],['ชนิดอะไหล่หลังรวม',rows.length],['มูลค่าใช้ต่อปีรวม (บาท)',Math.round(tot)],['ชนิดที่ควรสำรองในคลัง',stk.length],['มูลค่าส่วนที่ควรสำรอง (บาท/ปี)',Math.round(stk.reduce((s,x)=>s+x.val,0))]];
+  kp.forEach(([t,v],j)=>{const c=2*j+1;S.mergeCells(4,c,4,c+1);S.mergeCells(5,c,5,c+1);const a=S.getCell(4,c);a.value=t;a.font=font(9,true,'FFFFFF');a.fill=fill(HDR);a.alignment=CEN;const b=S.getCell(5,c);b.value=v;b.numFmt='#,##0';b.font=font(16,true,HDR);b.fill=fill('DDEBF7');b.alignment=CEN;for(const cc of[c,c+1]){S.getCell(4,cc).border=BOX;S.getCell(5,cc).border=BOX}});
+  S.getRow(4).height=30;S.getRow(5).height=30;
+  // by category
+  const cats=[...O['ประเภทอะไหล่'],''];const byC=cats.map(c=>{const pr=ps0.filter(p=>pkey(p)&&(p.cat||'')===c);return [c||'ยังไม่ระบุประเภท',rows.filter(x=>(x.cat||'')===c).length,pr.length,pr.reduce((s,p)=>s+val(p),0)]}).filter(x=>x[2]||cats.indexOf(x[0])>=0);
+  S.getCell('A7').value='แยกตามประเภทอะไหล่';S.getCell('A7').font=font(11,true,HDR);
+  ['ประเภทอะไหล่','','ชนิด','รายการ','มูลค่า/ปี','%'].forEach((h,j)=>{const x=S.getCell(8,j+1);x.value=h||null;x.font=font(9,true,'FFFFFF');x.fill=fill(HDR);x.alignment=CEN;x.border=BOX});S.mergeCells(8,1,8,2);
+  let rr=9;for(const [c,n,k,v] of byC){S.mergeCells(rr,1,rr,2);[c,null,n,k,Math.round(v),tot?v/tot:0].forEach((x,j)=>{const z=S.getCell(rr,j+1);if(j!==1)z.value=x;z.border=BOX;z.font=font(9)});S.getCell(rr,5).numFmt='#,##0;-#,##0;"-"';S.getCell(rr,6).numFmt='0.0%;-0.0%;"-"';rr++}
+  S.mergeCells(rr,1,rr,2);[['รวม'],[null],[rows.length],[ps0.length],[Math.round(tot)],[tot?1:0]].forEach(([x],j)=>{const z=S.getCell(rr,j+1);if(j!==1)z.value=x;z.border=BOX;z.font=font(9,true);z.fill=fill('DDEBF7')});S.getCell(rr,5).numFmt='#,##0';S.getCell(rr,6).numFmt='0.0%';
+  const catEnd=rr;
+  // by group
+  S.getCell('H7').value='แยกตามกลุ่มเครื่อง';S.getCell('H7').font=font(11,true,HDR);
+  ['กลุ่ม','','เครื่อง','มีอะไหล่','รายการ','มูลค่า/ปี'].forEach((h,j)=>{const x=S.getCell(8,8+j);x.value=h||null;x.font=font(9,true,'FFFFFF');x.fill=fill(HDR);x.alignment=CEN;x.border=BOX});S.mergeCells(8,8,8,9);
+  rr=9;for(const g of[...O['กลุ่ม'],'-']){const mg=act.filter(m=>g==='-'?!O['กลุ่ม'].includes(m.g):m.g===g);const pr=ps0.filter(p=>pkey(p)&&mg.some(m=>m.id===p.mid));
+    S.mergeCells(rr,8,rr,9);[g==='-'?'ยังไม่ระบุกลุ่ม':'กลุ่ม '+g,null,mg.length,mg.filter(m=>partsOf(m.id).length).length,pr.length,Math.round(pr.reduce((s,p)=>s+val(p),0))].forEach((x,j)=>{const z=S.getCell(rr,8+j);if(j!==1)z.value=x;z.border=BOX;z.font=font(9)});S.getCell(rr,13).numFmt='#,##0;-#,##0;"-"';if(HI(g))gfill(S.getCell(rr,8),g);rr++}
+  // by area
+  rr+=1;S.getCell(rr,8).value='แยกตามตำแหน่ง';S.getCell(rr,8).font=font(11,true,HDR);rr++;
+  ['ตำแหน่ง','','เครื่อง','มีอะไหล่','รายการ','มูลค่า/ปี'].forEach((h,j)=>{const x=S.getCell(rr,8+j);x.value=h||null;x.font=font(9,true,'FFFFFF');x.fill=fill(HDR);x.alignment=CEN;x.border=BOX});S.mergeCells(rr,8,rr,9);rr++;
+  for(const a of[...new Set(act.map(m=>m.a))]){const mg=act.filter(m=>m.a===a);const pr=ps0.filter(p=>pkey(p)&&mg.some(m=>m.id===p.mid));
+    S.mergeCells(rr,8,rr,9);[a,null,mg.length,mg.filter(m=>partsOf(m.id).length).length,pr.length,Math.round(pr.reduce((s,p)=>s+val(p),0))].forEach((x,j)=>{const z=S.getCell(rr,8+j);if(j!==1)z.value=x;z.border=BOX;z.font=font(9)});S.getCell(rr,13).numFmt='#,##0;-#,##0;"-"';rr++}
+  // merged list
+  const L0=Math.max(catEnd,rr)+3;
+  S.getCell(L0-2,1).value='รายการอะไหล่รวม (อะไหล่ชนิดเดียวกันจากทุกเครื่องรวมเป็นบรรทัดเดียว)';S.getCell(L0-2,1).font=font(11,true,HDR);
+  const sh=[['ลำดับ',6],['ประเภทอะไหล่',20],['ชื่ออะไหล่',26],['สเปก / Part No. / ยี่ห้อ',24],['หน่วย',8],['มาตรฐานวัสดุ / เกรดอาหาร',22],['การสัมผัสอาหาร (สูงสุด)',13],['จำนวนเครื่อง',9],['ใช้กับเครื่อง',34],['ติดตั้งรวม',9],['ใช้ต่อปีรวม',9],['ราคาเฉลี่ย (บาท)',11],['มูลค่าต่อปีรวม (บาท)',13],['ใช้กับกลุ่ม AA/A',10],['แนะนำการสำรอง',26],['ตรวจชื่อซ้ำ',30]];
+  head(S,L0-1,sh);
+  rows.forEach((x,i)=>{const rw=L0+i;[i+1,x.cat,x.name,x.spec,x.unit,x.grade,x.food,x.ms.size,x.mnames.join(', '),x.qty,Math.round(x.use*100)/100,Math.round(x.avg*100)/100,Math.round(x.val),x.A.size?x.A.size+' เครื่อง':'',x.stock,x.dup].forEach((v,j)=>{const c=S.getCell(rw,j+1);c.value=v===''||v==null?null:v;c.border=BOX;c.font=font(9);c.alignment={vertical:'middle',wrapText:[2,3,8,14,15].includes(j),horizontal:[0,4,6,7,13].includes(j)?'center':undefined}});
+    S.getCell(rw,10).numFmt='#,##0.##';S.getCell(rw,11).numFmt='#,##0.##';S.getCell(rw,12).numFmt='#,##0.00';S.getCell(rw,13).numFmt='#,##0';
+    if(x.fd===2)S.getCell(rw,7).fill=fill(ORG);if(x.stock.startsWith('สำรอง')){S.getCell(rw,15).fill=fill('FFE699');S.getCell(rw,15).font=font(9,true)}
+    if(x.dup){S.getCell(rw,16).fill=fill(YEL);S.getCell(rw,16).font=font(9,true,'C00000')}
+    if(x.spec==='(ยังไม่ระบุสเปก)')S.getCell(rw,4).font=font(9,false,'C00000',true)});
+  if(!rows.length){S.getCell(L0,1).value='ยังไม่มีข้อมูลอะไหล่';S.getCell(L0,1).font=font(9,false,'808080',true)}
+  if(rows.length)S.autoFilter={from:{row:L0-1,column:1},to:{row:L0-1+rows.length,column:sh.length}};
+  S.__fy=0;page(S,`${L0-1}:${L0-1}`);
+
+  /* --- จุดตรวจ --- */
+  const K=wb.addWorksheet('จุดตรวจ',{properties:{tabColor:{argb:'FFC00000'}}});
+  const C=checks(), bad=C.filter(c=>c.items.length).length;
+  title(K,'จุดตรวจ — รายการที่ยังต้องแก้ที่หน้าเว็บ','Export '+stamp);
+  const st=K.getCell('A4');K.mergeCells('A4:C4');st.value=bad?`ยังมี ${bad} หัวข้อที่ต้องแก้`:'✓ พร้อมส่ง';st.font=font(14,true,bad?'9C0006':'006100');st.fill=fill(bad?'FFC7CE':'C6EFCE');st.alignment={vertical:'middle'};K.getRow(4).height=28;
+  head(K,6,[['หัวข้อตรวจ',40],['จำนวน',12],['รายการ (เครื่อง / อะไหล่)',90]]);
+  C.forEach((c,i)=>{const rw=7+i;const n=c.items.length;[c.t,n?n+' '+c.u:'✓ 0',c.items.map(x=>x.l).join(', ')].forEach((v,j)=>{const z=K.getCell(rw,j+1);z.value=v||null;z.border=BOX;z.font=font(9,j===1);z.alignment={vertical:'top',wrapText:true,horizontal:j===1?'center':undefined}});
+    K.getCell(rw,2).fill=fill(n?'FFC7CE':'C6EFCE');K.getCell(rw,2).font=font(10,true,n?'9C0006':'006100')});
+  K.views=[{showGridLines:false}];K.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0};
+
+  wb.views=[{activeTab:1}];
+  const buf=await wb.xlsx.writeBuffer();
+  const fn=`SMC_เครื่องจักรและอะไหล่_${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}.xlsx`;
+  try{await dl.save({filename:fn,data:new Blob([buf])});toast('Export แล้ว: '+fn)}
+  catch(e){if(e?.code!=='declined')toast('Export ไม่สำเร็จ ('+(e?.code||'error')+')')}
+  }catch(e){console.error(e);toast('สร้างไฟล์ไม่สำเร็จ: '+(e?.message||e))}
+  finally{btn.disabled=false;btn.innerHTML=BTNH}
+}
+
+/* ---------- ทะเบียนเครื่องจักร ---------- */
+let R={q:'',g:'',a:'',st:''};
+const STC={'ใช้งาน':'var(--st-ok)','ไม่ใช้งาน':'var(--st-off)','ชำรุด/รอซ่อม':'var(--st-bad)','ชำรุด':'var(--st-bad)','รอซ่อม':'var(--st-bad)','ยกเลิกใช้งาน':'var(--st-off)','ย้ายไปบางพลี':'var(--st-off)'};
+function mIcon(m){const n=REQM.filter(k=>String(m[k]??'').trim()!=='').length;
+  const c=n===REQM.length?'full':n?'half':'none';
+  const t=n===REQM.length?'ข้อมูลเครื่องครบ':n?`ข้อมูลเครื่อง ${n}/${REQM.length}`:'ยังไม่มีข้อมูลเครื่อง';
+  return `<span class="ic ${c}" title="${t}" aria-label="${t}"><svg viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/>${c==='full'?'<circle cx="8" cy="8" r="6.5" fill="currentColor"/><path d="M4.8 8.2l2.1 2.1 4.3-4.4" stroke="#fff" stroke-width="1.8" fill="none"/>':c==='half'?'<path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/>':''}</svg></span>`}
+function pIcon(m){const n=partsOf(m.id).length;const t=n?`มีอะไหล่ ${n} รายการ`:'ยังไม่มีข้อมูลอะไหล่';
+  return `<span class="ic ${n?'pfull':'none'}" title="${t}" aria-label="${t}"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M10.6 1.6a3.6 3.6 0 0 0-3.9 4.8L1.9 11.2a1.4 1.4 0 0 0 2 2l4.8-4.8a3.6 3.6 0 0 0 4.8-3.9l-2 2-2.1-.5-.5-2.1z" fill="${n?'currentColor':'none'}" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>${n?`<b>${n}</b>`:''}</span>`}
+function reg(){
+  const v=$('v-reg');
+  if(!v.dataset.ok){v.dataset.ok=1;const areas=[...new Set(MASTER.map(m=>m.a))];
+    v.innerHTML=`<div class="card"><div class="rtop" id="rcount"></div>
+    <div class="rfil"><input id="rq" type="search" placeholder="ค้นหา ชื่อ / รหัส / ยี่ห้อ / รุ่น" aria-label="ค้นหา">
+    <select id="rg" aria-label="กลุ่ม"><option value="">ทุกกลุ่ม</option><option>AA</option><option>A</option><option>B</option><option>C</option></select>
+    <select id="ra" aria-label="ตำแหน่ง"><option value="">ทุกตำแหน่ง</option>${areas.map(a=>`<option>${esc(a)}</option>`).join('')}</select>
+    <select id="rs" aria-label="สถานะ"><option value="">ทุกสถานะ</option>${O['สถานะเครื่อง'].map(a=>`<option>${esc(a)}</option>`).join('')}</select></div>
+    <p class="who legend">สัญลักษณ์: ${mIcon({})} ยังไม่มีข้อมูลเครื่อง &nbsp; ${mIcon(Object.fromEntries(REQM.slice(0,3).map(k=>[k,1])))} กรอกบางส่วน &nbsp; ${mIcon(Object.fromEntries(REQM.map(k=>[k,1])))} ข้อมูลเครื่องครบ &nbsp;•&nbsp; ${pIcon({id:'-'})} ยังไม่มีอะไหล่ &nbsp; <span class="ic pfull"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M10.6 1.6a3.6 3.6 0 0 0-3.9 4.8L1.9 11.2a1.4 1.4 0 0 0 2 2l4.8-4.8a3.6 3.6 0 0 0 4.8-3.9l-2 2-2.1-.5-.5-2.1z" fill="currentColor"/></svg><b>n</b></span> มีอะไหล่ n รายการ • คลิกแถวเพื่อเปิด/กรอกข้อมูล</p>
+    <div class="scroll"><table class="reg"><thead><tr><th>รหัส</th><th>ชื่อเครื่องจักร</th><th>กลุ่ม</th><th>ตำแหน่ง / ห้อง</th><th>ประเภทอุปกรณ์</th><th>ยี่ห้อ / รุ่น</th><th>ปี</th><th>HP</th><th>สถานะ</th><th>ข้อมูล</th></tr></thead><tbody id="rbody"></tbody></table></div></div>`;
+    for(const k of['q','g','a','s']){const e=$('r'+k);e.value=R[k==='s'?'st':k]||'';e.addEventListener(k==='q'?'input':'change',()=>{R[k==='s'?'st':k]=e.value;regRows();snap()})}
+    v.addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr){setTab('fill');choose(tr.dataset.id)}});
+    v.addEventListener('keydown',e=>{const tr=e.target.closest('tr[data-id]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();setTab('fill');choose(tr.dataset.id)}});
+  }
+  regRows();
+}
+function regRows(){
+  const ms=machines(), ql=R.q.trim().toLowerCase();
+  const f=[...ms].sort((a,b)=>GR(a.g)-GR(b.g)||a.id.localeCompare(b.id)).filter(m=>(!R.g||m.g===R.g)&&(!R.a||m.a===R.a)&&(!R.st||m.st===R.st)&&(!ql||[m.id,m.n,m.c,m.t,m.brand,m.model].join(' ').toLowerCase().includes(ql)));
+  const cnt={};for(const m of ms)cnt[m.st]=(cnt[m.st]||0)+1;
+  $('rcount').innerHTML=`<h3>ทะเบียนเครื่องจักร SMC <span style="color:var(--mut);font-weight:500">${f.length===ms.length?ms.length+' เครื่อง':f.length+' จาก '+ms.length+' เครื่อง'}</span></h3><div class="chips">${O['สถานะเครื่อง'].filter(s=>cnt[s]).map(s=>`<span class="stp" style="--c:${STC[s]||'var(--st-off)'}">${esc(s)} ${cnt[s]}</span>`).join('')}</div>`;
+  let h='',last=null;
+  for(const m of f){const g=gLabel(m.g);
+    if(g!==last){h+=`<tr class="gh"><td colspan="10">${esc(g)} · ${f.filter(x=>gLabel(x.g)===g).length} เครื่อง</td></tr>`;last=g}
+    const bm=[m.brand,m.model].filter(Boolean).join(' / ');
+    h+=`<tr data-id="${esc(m.id)}" tabindex="0" class="${isOff(m)?'off':''}"><td class="id c-id">${esc(m.id)}</td><td class="c-nm"><b>${esc(m.n)}</b>${m.c?`<div class="who">รหัสเดิม ${esc(m.c)}</div>`:''}</td><td class="c-g">${HI(m.g)?gTag(m.g):`<span class="gt">${esc(['B','C'].includes(m.g)?m.g:'-')}</span>`}</td><td class="c-ar">${esc(m.a)}${m.rm?`<div class="who">${esc(m.rm)}</div>`:''}</td><td class="c-ty">${esc(m.t||'-')}</td><td class="c-bm">${esc(bm||'-')}</td><td class="c-yr">${esc(m.year||'-')}</td><td class="n c-hp">${esc(m.hp??'-')}</td><td class="c-st"><span class="stp" style="--c:${STC[m.st]||'var(--st-off)'}">${esc(m.st||'-')}</span></td><td class="icons c-ic">${mIcon(m)}${pIcon(m)}</td></tr>`}
+  $('rbody').innerHTML=h||'<tr><td colspan="10" class="empty">ไม่พบเครื่อง</td></tr>';
+}
+
+/* ---------- สำรอง / กู้คืนฐานข้อมูล ---------- */
+const BK_APP='SMC-machine-spareparts';
+function bkData(){
+  const machines={};for(const id in MD)machines[id]=MD[id];
+  const pm={};for(const p of Object.values(P)){(pm[p.mid]||(pm[p.mid]={items:{}})).items[p.id]=p}
+  return {app:BK_APP,ver:1,at:new Date().toISOString(),by:me||'',counts:{machines:Object.keys(machines).length,parts:Object.keys(P).length},machines,pm};
+}
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`;
+async function bkSave(tag){
+  if(!dl){toast('ดาวน์โหลดไฟล์ไม่ได้ในหน้านี้');return false}
+  const d=bkData(),fn=`SMC_สำรองฐานข้อมูล_${tag||''}${ymd(new Date())}.json`;
+  try{await dl.save({filename:fn,data:new Blob([JSON.stringify(d,null,1)],{type:'application/json'})});toast(`สำรองแล้ว: เครื่อง ${d.counts.machines} • อะไหล่ ${d.counts.parts} รายการ`);return true}
+  catch(e){if(e?.code!=='declined')toast('สำรองไม่สำเร็จ ('+(e?.code||'error')+')');return false}
+}
+async function bkLoad(file){
+  let d;try{d=JSON.parse(await file.text())}catch(e){toast('ไฟล์นี้อ่านไม่ได้ ต้องเป็นไฟล์ .json จากปุ่มสำรองข้อมูล');return}
+  if(!d||d.app!==BK_APP||typeof d.machines!=='object'||typeof d.pm!=='object'){toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของหน้านี้');return}
+  if(!db){toast('ยังไม่ได้เชื่อมฐานข้อมูล');return}
+  if(pending||Object.keys(mPatch).length){toast('กำลังบันทึกข้อมูลอยู่ รอสักครู่แล้วลองใหม่');return}
+  const np=Object.values(d.pm).reduce((s,x)=>s+Object.values(x?.items||{}).filter(Boolean).length,0);
+  const when=new Date(d.at).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'});
+  const ok=await ask(`กู้คืนจากไฟล์สำรองวันที่ ${when}\nเครื่องที่มีข้อมูล ${Object.keys(d.machines).length} • อะไหล่ ${np} รายการ\n\nข้อมูลปัจจุบันทั้งหมด (เครื่อง ${Object.keys(MD).length} • อะไหล่ ${Object.keys(P).length}) จะถูกแทนที่ด้วยข้อมูลในไฟล์ ระบบจะดาวน์โหลดไฟล์สำรองของข้อมูลปัจจุบันให้ก่อนอัตโนมัติ`);
+  if(!ok)return;
+  if(!await bkSave('ก่อนกู้คืน_')){toast('ยกเลิกการกู้คืน เพราะสำรองข้อมูลปัจจุบันไม่สำเร็จ');return}
+  banner('กำลังกู้คืนข้อมูล… อย่าปิดหน้านี้');
+  try{
+    const ids=k=>/^[A-Za-z0-9_-]{1,40}$/.test(k);
+    for(const id of Object.keys(MD))if(!(id in d.machines))await db.doc('machines/'+id).delete();
+    const pmIds=new Set(Object.values(P).map(p=>p.mid));
+    for(const id of pmIds)if(!(id in d.pm))await db.doc('pm/'+id).delete();
+    for(const [id,v] of Object.entries(d.machines))if(ids(id)&&v&&typeof v==='object')await db.doc('machines/'+id).set(v);
+    for(const [id,v] of Object.entries(d.pm))if(ids(id)&&v&&typeof v==='object'){const it={};for(const [k,r] of Object.entries(v.items||{}))if(r&&ids(k))it[k]={...r,id:k,mid:id};await db.doc('pm/'+id).set({items:it})}
+    banner('');toast('กู้คืนข้อมูลเรียบร้อย');
+  }catch(e){banner('กู้คืนไม่ครบ ('+(e?.code||'error')+') — ลองกู้คืนอีกครั้งจากไฟล์เดิม')}
+}
+async function bkMenu(){
+  const ok=await ask('สำรอง / กู้คืนฐานข้อมูล',`<p class="who" style="margin:0 0 10px">ไฟล์สำรอง (.json) เก็บข้อมูลเครื่องและอะไหล่ที่กรอกทั้งหมด ใช้กู้คืนกลับเข้าหน้านี้ได้ ส่วนไฟล์ Excel ใช้ดู/นำเสนอเท่านั้น</p>
+   <button class="btn pri" id="bk-save" type="button" style="margin-bottom:8px">⬇ ดาวน์โหลดไฟล์สำรองข้อมูล</button>
+   ${window.__isAdmin?`<label class="btn" style="text-align:center;cursor:pointer">⬆ กู้คืนจากไฟล์สำรอง…<input type="file" id="bk-file" accept=".json,application/json" hidden></label>`:'<span class="who">กู้คืนข้อมูลได้เฉพาะแอดมิน</span>'}`,'ปิด');
+}
+document.addEventListener('click',async e=>{const t=e.target.closest('#bk-save,#bkp');if(!t)return;
+  if(t.id==='bkp'){bkMenu();return}
+  $('dlg').style.display='none';bkSave()});
+document.addEventListener('change',e=>{if(e.target.id==='bk-file'&&e.target.files[0]){const f=e.target.files[0];$('dlg').style.display='none';bkLoad(f)}});
+
+/* ---------- views ---------- */
+function setTab(t){tab=t;$('kpis').style.display=t==='reg'?'none':'';for(const k of['reg','fill','sum','chk']){$('t-'+k).setAttribute('aria-selected',k===t);$('v-'+k).hidden=k!==t}
+  if(t==='sum')summary();if(t==='chk')chkView();if(t==='reg')reg();snap()}
+function refresh(){kpis();list();
+  if(tab==='fill'){const a=document.activeElement, inForm=a&&a.closest&&(a.closest('#mform')||a.closest('.pform'));
+    if(inForm){plist();const m=mById(sel);for(const f of MF){const e=$('m-'+f[0]);if(e&&e!==a&&e.value!==String(m[f[0]]??''))e.value=m[f[0]]??''}}
+    else detail()}
+  else if(tab==='sum')summary();else if(tab==='reg')reg();else chkView();}
+function choose(id){sel=id;draft=null;mTch=[];list();detail();snap();if(innerWidth<860)$('detail').scrollIntoView({behavior:'smooth'})}
+function snap(){hot?.snapshot(()=>({sel,tab,draft,fStat,fArea,q,fGrp,sortBy,R}))}
+
+/* ---------- events ---------- */
+/* datalist shows only options matching the current text: on focus, park the value in the placeholder so the full list shows; restore it on leave if nothing new was chosen */
+document.addEventListener('focusin',e=>{const t=e.target;if(!t.matches?.('input[data-pick]')||t.dataset.prev!=null)return;
+  t.dataset.ph=t.placeholder;if(t.value){t.dataset.prev=t.value;t.placeholder=t.value;t.value=''}else t.dataset.prev='';t.dataset.typed=''},true);
+document.addEventListener('input',e=>{const t=e.target;if(t.matches?.('input[data-pick]'))t.dataset.typed='1'},true);
+document.addEventListener('focusout',e=>{const t=e.target;if(!t.matches?.('input[data-pick]')||t.dataset.prev==null)return;
+  if(t.value===''&&!t.dataset.typed)t.value=t.dataset.prev;t.placeholder=t.dataset.ph||'';delete t.dataset.prev;delete t.dataset.typed},true);
+
+$('list').onclick=e=>{const b=e.target.closest('.mi');if(b)choose(b.dataset.id)};
+$('fs').onclick=e=>{const b=e.target.closest('.chip');if(b){fStat=b.dataset.k;chips();list();snap()}};
+$('q').oninput=e=>{q=e.target.value;list();snap()};
+$('fa').onchange=e=>{fArea=e.target.value;list();snap()};
+$('fg').onchange=e=>{fGrp=e.target.value;list();snap()};
+$('so').onchange=e=>{sortBy=e.target.value;list();snap()};
+for(const k of['reg','fill','sum','chk'])$('t-'+k).onclick=()=>setTab(k);
+$('exp').onclick=exportXlsx;
+$('detail').addEventListener('input',e=>{const t=e.target;
+  if(t.closest('#mform')&&t.dataset.k&&t.tagName==='INPUT'){mChange(t.dataset.k,t.value)}
+  if(t.closest('#aform')&&t.dataset.k&&t.tagName==='INPUT'){if(t.dataset.k==='n'){if(!t.value.trim())return;$('mname').textContent=t.value}mChange(t.dataset.k,t.dataset.k==='n'?t.value.trim():t.value)}
+  if(t.closest('.pform')&&t.dataset.k){draft[t.dataset.k]=t.value;if(t.dataset.k==='name')fillLists();pwarn();snap()}});
+$('detail').addEventListener('change',e=>{const t=e.target;
+  if(t.closest('#aform')&&t.tagName==='SELECT'){mChange(t.dataset.k,t.value);list()}
+  if(t.closest('#mform')&&t.tagName==='SELECT'){mChange(t.dataset.k,t.value);if(t.dataset.k==='st'||t.dataset.k==='g'){list();kpis();$('gbadge').innerHTML=gBadge(mById(sel))}}
+  if(t.closest('.pform')&&t.tagName==='SELECT'){draft[t.dataset.k]=t.value;pwarn();snap()}});
+$('detail').addEventListener('focusout',e=>{const t=e.target,k=t.dataset?.k;if(!k)return;
+  if(t.closest('#aform')){if(k==='n'&&!t.value.trim()){t.value=mById(sel)?.n||'';toast('ชื่อเครื่องว่างไม่ได้')}return}
+  if(t.closest('#mform')){if(!mTch.includes(k))mTch.push(k);const f=MF.find(x=>x[0]===k);t.closest('.f').classList.toggle('miss',f[4]===1&&String(t.value).trim()==='')}
+  else if(t.closest('.pform')&&draft){const a=draft._tch||(draft._tch=[]);if(!a.includes(k)){a.push(k);pwarn();snap()}}});
+$('detail').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.classList.contains('tip')){toast(t.dataset.tip);return}
+  if(t.id==='addp'){draft={};pform(true);snap()}
+  else if(t.id==='copyp')copyParts();
+  else if(t.id==='delm')delMachine(sel);
+  else if(t.id==='psave')savePart(false);
+  else if(t.id==='psave2')savePart(true);
+  else if(t.id==='pcancel'){draft=null;pform();snap()}
+  else if(t.dataset.e){draft={...P[t.dataset.e]};pform(true);snap()}
+  else if(t.dataset.d)delPart(t.dataset.d)});
+$('v-chk').onclick=e=>{const b=e.target.closest('[data-go]');if(b){setTab('fill');choose(b.dataset.go)}};
+$('addm').onclick=async()=>{
+  const ok=await ask('ชื่อเครื่องใหม่',`<input id="nmn" placeholder="ชื่อเครื่อง" style="min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px;margin-bottom:6px"><select id="nma" style="min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px">${[...new Set(MASTER.map(m=>m.a))].map(a=>`<option>${esc(a)}</option>`).join('')}</select>`);
+  if(!ok)return;const n=$('nmn').value.trim(),a=$('nma').value;if(!n){toast('ยังไม่ได้ใส่ชื่อ');return}
+  let num=Math.max(...machines().map(m=>+m.id.slice(1)))+1,id=null;
+  const rec={added:true,n,a,g:'ยังไม่ระบุ',t:'',rm:'',c:'',hp:'',st:'ใช้งาน',at:Date.now(),by:me||''};
+  if(db){for(let k=0;k<20&&!id;k++,num++){const c='M'+String(num).padStart(3,'0'),ref=db.doc('machines/'+c);
+      try{const l=await ref.acquire({holder:me||('t'+Math.random()),ttlMs:5000});if(!l.acquired)continue;const g=await ref.get();if(g.exists)continue;await ref.set(rec);id=c}catch(e){fail(e);return}}
+    if(!id){toast('เพิ่มเครื่องไม่สำเร็จ ลองใหม่');return}}
+  else id='M'+String(num).padStart(3,'0');
+  MD={...MD,[id]:rec};choose(id);refresh();toast('เพิ่ม '+id+' แล้ว');
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('dlg').style.display==='flex')$('dno').click()});
+
+/* ---------- boot ---------- */
+function start(s){
+  s=s||{};if(s.sel)sel=s.sel;if(s.tab)tab=s.tab;draft=s.draft||null;fStat=s.fStat||'';fArea=s.fArea||'';q=s.q||'';fGrp=s.fGrp||'';if(s.R)R=s.R;sortBy=s.sortBy||'g';$('fg').value=fGrp;$('so').value=sortBy;
+  $('q').value=q;
+  $('fa').innerHTML+=[...new Set(MASTER.map(m=>m.a))].map(a=>`<option${a===fArea?' selected':''}>${esc(a)}</option>`).join('');
+  chips();kpis();list();detail();setTab(tab);
+}
+sel=(MASTER.find(m=>HI(m.g))||MASTER[0]).id;
+hot?.ready?hot.ready(start):start(hot?.data??{});
+
+(async()=>{
+  const timer=setTimeout(()=>banner('ยังเชื่อมฐานข้อมูลไม่ได้ — ข้อมูลที่แสดงอาจยังไม่ครบ อย่าเพิ่งกรอก'),10000);
+  try{[db,userCap,dl]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('downloads')])}catch(e){}
+  if(userCap){me=await userCap.id();try{const cw=await userCap.can?.('data.write');if(cw===false){readOnly=true}}catch(e){}}
+  if(!dl)$('exp').title='ดาวน์โหลดได้เมื่อเปิดบน claude.ai';
+  if(!db){clearTimeout(timer);banner('ยังไม่ได้เชื่อมฐานข้อมูล — รีเฟรชหน้าแล้วเข้าสู่ระบบใหม่');return}
+  let gotM=false,gotP=false;const clr=()=>{if(gotM&&gotP){clearTimeout(timer);banner(readOnly?'บัญชีนี้ดูข้อมูลได้อย่างเดียว แก้ไขไม่ได้ — ติดต่อแอดมิน':'')}};
+  db.collection('machines').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]={...d.data()};
+    for(const id in mTimers)if(MD[id]&&o[id]&&(o[id].at||0)<(MD[id].at||0))o[id]=MD[id];MD=o;if(!s.metadata.fromCache){gotM=true;clr()}refresh()},e=>{clearTimeout(timer);banner('อ่านข้อมูลเครื่องไม่ได้ ('+e.code+')')});
+  db.collection('pm').onSnapshot(s=>{const o={};for(const d of s.docs){const it=d.data().items||{};for(const k in it)if(it[k])o[k]={...it[k],id:k,mid:d.id}}P=o;if(!s.metadata.fromCache){gotP=true;clr()}refresh()},e=>{clearTimeout(timer);banner('อ่านข้อมูลอะไหล่ไม่ได้ ('+e.code+')')});
+})();
+};
+
+</script>
+<script>
+/* Firebase adapter: gives app.js the same db / user / downloads interface it used on claude.ai */
+(function(){
+const CFG=window.FIREBASE_CONFIG||{}, ADMINS=(window.ADMIN_EMAILS||[]).map(s=>s.toLowerCase());
+const DOMAIN=window.LOGIN_DOMAIN||'smc-spareparts.app';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(!CFG.projectId){document.addEventListener('DOMContentLoaded',()=>{$('lg-err').textContent='ยังไม่ได้ใส่ค่า Firebase ในไฟล์ config.js'});return}
+firebase.initializeApp(CFG);
+const auth=firebase.auth(), fs=firebase.firestore();
+if(window.FB_EMULATOR){auth.useEmulator('http://127.0.0.1:9099',{disableWarnings:true});fs.useEmulator('127.0.0.1',8085)}
+
+/* ---- error codes mapped to the ones app.js expects ---- */
+const CODE={'not-found':'invalid_argument','permission-denied':'invalid_argument','invalid-argument':'invalid_argument','unauthenticated':'invalid_argument',
+  'failed-precondition':'invalid_argument','resource-exhausted':'resource_exhausted','unavailable':'unavailable','deadline-exceeded':'unavailable','aborted':'unavailable'};
+const mapErr=e=>({code:CODE[e&&e.code]||'unavailable',message:(e&&e.message)||String(e)});
+const W=p=>p.catch(e=>{throw mapErr(e)});
+const snapDoc=d=>({id:d.id,exists:d.exists,data:()=>d.data(),metadata:d.metadata});
+
+function doc(path){const r=fs.doc(path);return{id:r.id,path,
+  get:()=>W(r.get().then(snapDoc)),
+  set:d=>W(r.set(d)),
+  /* claude.ai update() merges nested objects; Firestore set(merge) does the same */
+  update:d=>W(r.set(d,{merge:true})),
+  delete:()=>W(r.delete()),
+  acquire:async({holder,ttlMs=30000}={})=>{const L=fs.doc('locks/'+path.replace(/\//g,'_'));
+    try{return await fs.runTransaction(async t=>{const g=await t.get(L);const now=Date.now();
+      if(g.exists&&g.data().exp>now&&g.data().holder!==holder)return{acquired:false};
+      t.set(L,{holder,exp:now+Math.min(Math.max(ttlMs,1000),600000)});return{acquired:true}})}catch(e){throw mapErr(e)}},
+  onSnapshot:(next,err)=>r.onSnapshot({includeMetadataChanges:true},d=>next(snapDoc(d)),e=>err&&err(mapErr(e)))}}
+function collection(path){const c=fs.collection(path);return{path,doc:id=>doc(path+'/'+id),
+  get:()=>W(c.get().then(s=>({docs:s.docs.map(snapDoc),size:s.size,empty:s.empty,metadata:s.metadata}))),
+  onSnapshot:(next,err)=>c.onSnapshot({includeMetadataChanges:true},s=>next({docs:s.docs.map(snapDoc),size:s.size,empty:s.empty,metadata:s.metadata}),e=>err&&err(mapErr(e)))}}
+const DB={doc,collection};
+
+const USER={id:async()=>auth.currentUser?auth.currentUser.uid:null,can:async()=>true,
+  profiles:async ids=>{const o={};await Promise.all(ids.map(async id=>{try{const g=await fs.doc('users/'+id).get();o[id]=g.exists?{name:g.data().name||''}:null}catch(e){o[id]=null}}));return o}};
+const DL={save:async({filename,data})=>{const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{status:'saved'}}};
+const HK='smc-ui-'+(CFG.projectId||'');
+const HOT={data:(()=>{try{return JSON.parse(localStorage.getItem(HK)||'{}')}catch(e){return{}}})(),snapshot(fn){try{localStorage.setItem(HK,JSON.stringify(fn()))}catch(e){}}};
+window.claude={use:async n=>({db:DB,user:USER,downloads:DL})[n]||null,hot:HOT};
+
+/* ---- login / first-run screens ---- */
+let started=false;
+const show=id=>{for(const k of['login','gate'])$(k).hidden=k!==id;document.body.classList.toggle('locked',!!id)};
+function gate(html){$('gate-box').innerHTML=html;show('gate')}
+window.__isAdmin=false;
+async function afterLogin(u){
+  // admin = allowed by firestore.rules to read admin/check (email never appears in the page)
+  window.__isAdmin=ADMINS.includes((u.email||'').toLowerCase());
+  if(!window.__isAdmin){try{await fs.doc('admin/check').get();window.__isAdmin=true}catch(e){}}
+  $('who').textContent='';
+  let prof=null;try{const g=await fs.doc('users/'+u.uid).get();prof=g.exists?g.data():null}catch(e){}
+  if(!prof||!prof.name){await askName(u,prof);return}
+  $('who').textContent=prof.name+(window.__isAdmin?' (แอดมิน)':'');
+  let RAW=null;
+  try{const g=await fs.doc('config/master').get();if(g.exists)RAW=g.data()}catch(e){gate(`<h2>เชื่อมฐานข้อมูลไม่ได้</h2><p>${esc(e.message||e)}</p><button class="btn pri" onclick="location.reload()">ลองใหม่</button>`);return}
+  if(!RAW||!Array.isArray(RAW.m)){
+    if(window.__isAdmin)gate(`<h2>ตั้งค่าครั้งแรก</h2><p>ยังไม่มีรายชื่อเครื่องจักรในฐานข้อมูล เลือกไฟล์ <b>smc_master.json</b> (จากโฟลเดอร์ Spare-parts/firebase) เพื่อนำเข้า</p><label class="btn pri" style="display:inline-block;cursor:pointer">เลือกไฟล์ smc_master.json<input type="file" id="mfile" accept=".json" hidden></label><p class="who" id="merr"></p>`);
+    else gate('<h2>ระบบยังไม่พร้อมใช้งาน</h2><p>แอดมินยังไม่ได้ตั้งค่ารายชื่อเครื่องจักร แจ้งแอดมินแล้วลองใหม่</p><button class="btn" id="lg-out2">ออกจากระบบ</button>');
+    return}
+  show(null);
+  if(!started){started=true;window.__startApp(RAW)}
+}
+async function askName(u,prof){
+  gate(`<h2>ชื่อที่ใช้แสดง</h2><p>ชื่อนี้จะแสดงเป็น "แก้ล่าสุดโดย" ในหน้าเครื่อง</p><div class="f"><input id="nm-in" value="${esc((prof&&prof.name)||(u.email||'').split('@')[0])}" maxlength="40"></div><div class="row"><button class="btn pri" id="nm-ok">บันทึก</button></div>`);
+  setTimeout(()=>$('nm-in').focus(),30);
+}
+document.addEventListener('click',async e=>{const t=e.target;
+  if(t.id==='nm-ok'){const n=$('nm-in').value.trim();if(!n)return;const u=auth.currentUser;
+    try{await fs.doc('users/'+u.uid).set({name:n,email:u.email||'',at:Date.now()},{merge:true});afterLogin(u)}catch(err){alertBox('บันทึกชื่อไม่ได้: '+err.message)}}
+  if(t.id==='logout'||t.id==='lg-out2'){if(t.id==='logout'&&!confirm('ออกจากระบบ?'))return;await auth.signOut();localStorage.removeItem(HK);location.reload()}
+});
+document.addEventListener('change',async e=>{if(e.target.id!=='mfile'||!e.target.files[0])return;
+  try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.m)||!d.o)throw new Error('ไฟล์ไม่ถูกต้อง');
+    await fs.doc('config/master').set({m:d.m,o:d.o,at:Date.now(),by:auth.currentUser.uid});afterLogin(auth.currentUser)}
+  catch(err){$('merr').textContent='นำเข้าไม่สำเร็จ: '+(err.message||err)}});
+function alertBox(m){$('lg-err').textContent=m}
+const MSG={'auth/invalid-credential':'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง','auth/wrong-password':'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง','auth/user-not-found':'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง','auth/invalid-email':'รูปแบบชื่อผู้ใช้ไม่ถูกต้อง','auth/too-many-requests':'ลองผิดหลายครั้งเกินไป รอสักครู่แล้วลองใหม่','auth/network-request-failed':'เชื่อมต่ออินเทอร์เน็ตไม่ได้','auth/user-disabled':'บัญชีนี้ถูกปิดใช้งาน ติดต่อแอดมิน'};
+document.addEventListener('submit',async e=>{if(e.target.id!=='lg-form')return;e.preventDefault();
+  let u=$('lg-user').value.trim();const p=$('lg-pass').value;if(!u||!p){alertBox('ใส่ชื่อผู้ใช้และรหัสผ่าน');return}
+  if(!u.includes('@'))u=u+'@'+DOMAIN;
+  $('lg-btn').disabled=true;alertBox('');
+  try{await auth.signInWithEmailAndPassword(u,p)}catch(err){alertBox(MSG[err.code]||('เข้าสู่ระบบไม่สำเร็จ ('+err.code+')'))}
+  finally{$('lg-btn').disabled=false}});
+auth.onAuthStateChanged(u=>{if(u)afterLogin(u);else{show('login');setTimeout(()=>$('lg-user')?.focus(),30)}});
+})();
+
+</script>
+</body></html>

@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    // อีเมลแอดมิน (ตัวพิมพ์เล็ก) เพิ่มได้หลายอีเมล คั่นด้วยจุลภาค
+    function isAdmin() { return signedIn() && request.auth.token.email in ['ADMIN_EMAIL_HERE']; }
+
+    // ใช้ตรวจว่าเป็นแอดมินหรือไม่ (อ่านได้เฉพาะแอดมิน)
+    match /admin/{doc} {
+      allow read: if isAdmin();
+    }
+    // รายชื่อเครื่องจักรหลัก: ทุกคนที่ล็อกอินอ่านได้ เฉพาะแอดมินแก้ได้
+    match /config/{doc} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    // ข้อมูลเครื่องและอะไหล่: ทุกคนที่ล็อกอินอ่าน/เขียนได้ เอกสารละไม่เกิน 900 KB
+    match /machines/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.resource.data.size() < 60;
+      allow delete: if signedIn();
+    }
+    match /pm/{id} {
+      allow read, delete: if signedIn();
+      allow create, update: if signedIn() && request.resource.data.keys().hasOnly(['items']);
+    }
+    // ล็อกสั้น ๆ ตอนออกรหัสเครื่องใหม่
+    match /locks/{id} {
+      allow read, write: if signedIn();
+    }
+    // ชื่อที่แสดงของแต่ละคน: อ่านได้ทุกคน แก้ได้เฉพาะของตัวเอง
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+  }
+}
