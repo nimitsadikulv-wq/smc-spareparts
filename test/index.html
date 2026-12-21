@@ -154,6 +154,7 @@ td.icons{white-space:nowrap}
  table.reg td.c-ar .who{display:inline}table.reg td.c-ar .who::before{content:" • "}
  table.reg td.c-st{grid-row:3;grid-column:2}
  table.reg td.c-ic{grid-row:3;grid-column:3;text-align:right}
+ table.reg td.c-act{grid-row:4;grid-column:2/4;text-align:right;padding-top:4px}
  table.reg td.c-ty,table.reg td.c-bm,table.reg td.c-yr,table.reg td.c-hp{display:none}
  table.reg td.c-nm .who{display:none}
  table.reg tr.gh{display:block}table.reg tr.gh td{display:block}
@@ -188,6 +189,7 @@ td.icons{white-space:nowrap}
 .dlg>div:has(.bkp){max-width:680px}
 table.bkp{width:100%;border-collapse:collapse;font-size:13.5px}table.bkp th,table.bkp td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}table.bkp td.n{text-align:right}table.bkp .bad{color:var(--red);font-weight:600}
 @media(max-width:600px){.rp{grid-template-columns:70px minmax(0,1fr)}.rp-a{grid-column:1/-1;justify-content:flex-start}}
+td.c-act{white-space:nowrap;text-align:right}.btn.rpq{color:var(--pri);border-color:var(--pri-soft)}
 
 body.locked header,body.locked main{display:none}
 .lg{min-height:100vh;display:grid;place-items:center;padding:20px}
@@ -255,7 +257,7 @@ body.locked header,body.locked main{display:none}
 <script src="../vendor/firebase-app-compat.js"></script>
 <script src="../vendor/firebase-auth-compat.js"></script>
 <script src="../vendor/firebase-firestore-compat.js"></script>
-<script src="config.js?v=1797840757"></script>
+<script src="config.js?v=1797843326"></script>
 <script>
 window.__startApp=function(RAW){
 
@@ -756,10 +758,10 @@ function reg(){
     <select id="ra" aria-label="ตำแหน่ง"><option value="">ทุกตำแหน่ง</option>${areas.map(a=>`<option>${esc(a)}</option>`).join('')}</select>
     <select id="rs" aria-label="สถานะ"><option value="">ทุกสถานะ</option>${O['สถานะเครื่อง'].map(a=>`<option>${esc(a)}</option>`).join('')}</select></div>
     <p class="who legend">สัญลักษณ์: ${mIcon({})} ยังไม่มีข้อมูลเครื่อง &nbsp; ${mIcon(Object.fromEntries(REQM.slice(0,3).map(k=>[k,1])))} กรอกบางส่วน &nbsp; ${mIcon(Object.fromEntries(REQM.map(k=>[k,1])))} ข้อมูลเครื่องครบ &nbsp;•&nbsp; ${pIcon({id:'-'})} ยังไม่มีอะไหล่ &nbsp; <span class="ic pfull"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M10.6 1.6a3.6 3.6 0 0 0-3.9 4.8L1.9 11.2a1.4 1.4 0 0 0 2 2l4.8-4.8a3.6 3.6 0 0 0 4.8-3.9l-2 2-2.1-.5-.5-2.1z" fill="currentColor"/></svg><b>n</b></span> มีอะไหล่ n รายการ &nbsp; ${rIconN()} ซ่อมแล้ว n ครั้ง • คลิกแถวเพื่อเปิด/กรอกข้อมูล</p>
-    <div class="scroll"><table class="reg"><thead><tr><th>รหัส</th><th>ชื่อเครื่องจักร</th><th>กลุ่ม</th><th>ตำแหน่ง / ห้อง</th><th>ประเภทอุปกรณ์</th><th>ยี่ห้อ / รุ่น</th><th>ปี</th><th>HP</th><th>สถานะ</th><th>ข้อมูล</th></tr></thead><tbody id="rbody"></tbody></table></div></div>`;
+    <div class="scroll"><table class="reg"><thead><tr><th>รหัส</th><th>ชื่อเครื่องจักร</th><th>กลุ่ม</th><th>ตำแหน่ง / ห้อง</th><th>ประเภทอุปกรณ์</th><th>ยี่ห้อ / รุ่น</th><th>ปี</th><th>HP</th><th>สถานะ</th><th>ข้อมูล</th><th></th></tr></thead><tbody id="rbody"></tbody></table></div></div>`;
     for(const k of['q','g','a','s']){const e=$('r'+k);e.value=R[k==='s'?'st':k]||'';e.addEventListener(k==='q'?'input':'change',()=>{R[k==='s'?'st':k]=e.value;regRows();snap()})}
-    v.addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr){setTab('fill');choose(tr.dataset.id)}});
-    v.addEventListener('keydown',e=>{const tr=e.target.closest('tr[data-id]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();setTab('fill');choose(tr.dataset.id)}});
+    v.addEventListener('click',e=>{if(e.target.closest('[data-rnew]'))return;const tr=e.target.closest('tr[data-id]');if(tr){setTab('fill');choose(tr.dataset.id)}});
+    v.addEventListener('keydown',e=>{if(e.target.closest('button'))return;const tr=e.target.closest('tr[data-id]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();setTab('fill');choose(tr.dataset.id)}});
   }
   regRows();
 }
@@ -770,10 +772,10 @@ function regRows(){
   $('rcount').innerHTML=`<h3>ทะเบียนเครื่องจักร SMC <span style="color:var(--mut);font-weight:500">${f.length===ms.length?ms.length+' เครื่อง':f.length+' จาก '+ms.length+' เครื่อง'}</span></h3><div class="chips">${O['สถานะเครื่อง'].filter(s=>cnt[s]).map(s=>`<span class="stp" style="--c:${STC[s]||'var(--st-off)'}">${esc(s)} ${cnt[s]}</span>`).join('')}</div>`;
   let h='',last=null;
   for(const m of f){const g=gLabel(m.g);
-    if(g!==last){h+=`<tr class="gh"><td colspan="10">${esc(g)} · ${f.filter(x=>gLabel(x.g)===g).length} เครื่อง</td></tr>`;last=g}
+    if(g!==last){h+=`<tr class="gh"><td colspan="11">${esc(g)} · ${f.filter(x=>gLabel(x.g)===g).length} เครื่อง</td></tr>`;last=g}
     const bm=[m.brand,m.model].filter(Boolean).join(' / ');
-    h+=`<tr data-id="${esc(m.id)}" tabindex="0" class="${isOff(m)?'off':''}"><td class="id c-id">${esc(m.id)}</td><td class="c-nm"><b>${esc(m.n)}</b>${m.c?`<div class="who">รหัสเดิม ${esc(m.c)}</div>`:''}</td><td class="c-g">${HI(m.g)?gTag(m.g):`<span class="gt">${esc(['B','C'].includes(m.g)?m.g:'-')}</span>`}</td><td class="c-ar">${esc(m.a)}${m.rm?`<div class="who">${esc(m.rm)}</div>`:''}</td><td class="c-ty">${esc(m.t||'-')}</td><td class="c-bm">${esc(bm||'-')}</td><td class="c-yr">${esc(m.year||'-')}</td><td class="n c-hp">${esc(m.hp??'-')}</td><td class="c-st"><span class="stp" style="--c:${STC[m.st]||'var(--st-off)'}">${esc(m.st||'-')}</span></td><td class="icons c-ic">${mIcon(m)}${pIcon(m)}${rIcon(m)}</td></tr>`}
-  $('rbody').innerHTML=h||'<tr><td colspan="10" class="empty">ไม่พบเครื่อง</td></tr>';
+    h+=`<tr data-id="${esc(m.id)}" tabindex="0" class="${isOff(m)?'off':''}"><td class="id c-id">${esc(m.id)}</td><td class="c-nm"><b>${esc(m.n)}</b>${m.c?`<div class="who">รหัสเดิม ${esc(m.c)}</div>`:''}</td><td class="c-g">${HI(m.g)?gTag(m.g):`<span class="gt">${esc(['B','C'].includes(m.g)?m.g:'-')}</span>`}</td><td class="c-ar">${esc(m.a)}${m.rm?`<div class="who">${esc(m.rm)}</div>`:''}</td><td class="c-ty">${esc(m.t||'-')}</td><td class="c-bm">${esc(bm||'-')}</td><td class="c-yr">${esc(m.year||'-')}</td><td class="n c-hp">${esc(m.hp??'-')}</td><td class="c-st"><span class="stp" style="--c:${STC[m.st]||'var(--st-off)'}">${esc(m.st||'-')}</span></td><td class="icons c-ic">${mIcon(m)}${pIcon(m)}${rIcon(m)}</td><td class="c-act">${isOff(m)?'':`<button class="btn sm rpq" data-rnew="${esc(m.id)}" type="button" title="บันทึกการซ่อม ${esc(m.id)}">+ บันทึกซ่อม</button>`}</td></tr>`}
+  $('rbody').innerHTML=h||'<tr><td colspan="11" class="empty">ไม่พบเครื่อง</td></tr>';
 }
 
 /* ---------- สำรอง / กู้คืนฐานข้อมูล ---------- */
