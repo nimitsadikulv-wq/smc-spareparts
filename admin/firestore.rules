@@ -4,34 +4,57 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     // อีเมลแอดมิน (ตัวพิมพ์เล็ก) เพิ่มได้หลายอีเมล คั่นด้วยจุลภาค
     function isAdmin() { return signedIn() && request.auth.token.email in ['ADMIN_EMAIL_HERE']; }
+    function nd() { return request.resource.data; }
+    // เจ้าของบันทึก ภายใน 24 ชม. หลังบันทึก
+    function owner24(d) { return d.uid == request.auth.uid && request.time < d.ts + duration.value(24, 'h'); }
 
-    // ใช้ตรวจว่าเป็นแอดมินหรือไม่ (อ่านได้เฉพาะแอดมิน)
-    match /admin/{doc} {
-      allow read: if isAdmin();
+    function canRead(c) {
+      return (c == 'admin' && isAdmin())
+        || (signedIn() && c in ['config', 'machines', 'pm', 'locks', 'users', 'rp', 'rpi']);
     }
-    // รายชื่อเครื่องจักรหลัก: ทุกคนที่ล็อกอินอ่านได้ เฉพาะแอดมินแก้ได้
-    match /config/{doc} {
-      allow read: if signedIn();
-      allow write: if isAdmin();
+    function canCreate(c, id) {
+      return (c == 'config' && isAdmin())
+        || (c == 'machines' && signedIn() && nd().size() < 60)
+        || (c == 'pm' && signedIn() && nd().keys().hasOnly(['items']))
+        || (c == 'locks' && signedIn())
+        || (c == 'users' && signedIn() && request.auth.uid == id)
+        // ประวัติการซ่อม: สร้างในชื่อตัวเอง เวลาเซิร์ฟเวอร์ รูปไม่เกิน 5
+        || (c == 'rp' && (isAdmin() || (signedIn() && nd().uid == request.auth.uid && nd().ts == request.time
+              && nd().what is string && nd().what.size() > 0 && nd().ph is list && nd().ph.size() <= 5)))
+        // รูปประกอบ (ย่อแล้ว ไม่เกินรูปละ ~330 KB)
+        || (c == 'rpi' && signedIn() && nd().uid == request.auth.uid && nd().ts == request.time
+              && nd().d is string && nd().d.size() < 400000);
     }
-    // ข้อมูลเครื่องและอะไหล่: ทุกคนที่ล็อกอินอ่าน/เขียนได้ เอกสารละไม่เกิน 900 KB
-    match /machines/{id} {
-      allow read: if signedIn();
-      allow create, update: if signedIn() && request.resource.data.size() < 60;
-      allow delete: if signedIn();
+    function canUpdate(c, id) {
+      return (c == 'config' && isAdmin())
+        || (c == 'machines' && signedIn() && nd().size() < 60)
+        || (c == 'pm' && signedIn() && nd().keys().hasOnly(['items']))
+        || (c == 'locks' && signedIn())
+        || (c == 'users' && signedIn() && request.auth.uid == id)
+        // แก้ประวัติซ่อม: แอดมิน หรือเจ้าของภายใน 24 ชม. (ห้ามเปลี่ยนเจ้าของ/เวลาบันทึก)
+        || (c == 'rp' && (isAdmin() || (signedIn() && owner24(resource.data)
+              && nd().uid == resource.data.uid && nd().ts == resource.data.ts && nd().ph is list && nd().ph.size() <= 5)));
     }
-    match /pm/{id} {
-      allow read, delete: if signedIn();
-      allow create, update: if signedIn() && request.resource.data.keys().hasOnly(['items']);
+    function canDelete(c, id) {
+      return (c == 'config' && isAdmin())
+        || (c in ['machines', 'pm', 'locks'] && signedIn())
+        || (c == 'users' && signedIn() && request.auth.uid == id)
+        || (c in ['rp', 'rpi'] && (isAdmin() || (signedIn() && owner24(resource.data))));
     }
-    // ล็อกสั้น ๆ ตอนออกรหัสเครื่องใหม่
-    match /locks/{id} {
-      allow read, write: if signedIn();
+
+    // ข้อมูลจริง
+    match /{c}/{id} {
+      allow read: if canRead(c);
+      allow create: if canCreate(c, id);
+      allow update: if canUpdate(c, id);
+      allow delete: if canDelete(c, id);
     }
-    // ชื่อที่แสดงของแต่ละคน: อ่านได้ทุกคน แก้ได้เฉพาะของตัวเอง
-    match /users/{uid} {
-      allow read: if signedIn();
-      allow write: if signedIn() && request.auth.uid == uid;
+    // หน้าทดสอบ (/test/) ใช้กฎเดียวกัน แต่แยกข้อมูลไว้ใต้ test/root
+    match /test/root/{c}/{id} {
+      allow read: if canRead(c);
+      allow create: if canCreate(c, id);
+      allow update: if canUpdate(c, id);
+      allow delete: if canDelete(c, id);
     }
   }
 }
