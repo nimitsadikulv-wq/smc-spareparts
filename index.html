@@ -89,7 +89,7 @@ input,select,textarea{background:var(--card)}
 .f label .tip{cursor:help;color:var(--pri);font-style:normal;margin-left:2px;border:0;background:none;padding:0 3px;font-size:14px;line-height:1;min-height:0;border-radius:50%}.f label .tip:hover{background:var(--pri-soft)}
 .gt{font-weight:600;color:var(--mut)}
 .f input,.f select,.f textarea{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:16px;min-height:42px;width:100%;transition:border-color .15s}
-.f.r input,.f.r select{background:var(--req);border-color:var(--req-b)}
+.f.r input,.f.r select,.f.r textarea{background:var(--req);border-color:var(--req-b)}
 .f.o input,.f.o select,.f.o textarea{background:var(--opt)}
 .f input::placeholder{color:light-dark(#a1a9b6,#5d687a)}
 .f.miss input,.f.miss select{border-color:var(--red);box-shadow:0 0 0 3px light-dark(#c8371d1f,#ff8a7326)}
@@ -154,6 +154,7 @@ td.icons{white-space:nowrap}
  table.reg td.c-ar .who{display:inline}table.reg td.c-ar .who::before{content:" • "}
  table.reg td.c-st{grid-row:3;grid-column:2}
  table.reg td.c-ic{grid-row:3;grid-column:3;text-align:right}
+ table.reg td.c-act{grid-row:4;grid-column:2/4;text-align:right;padding-top:4px}
  table.reg td.c-ty,table.reg td.c-bm,table.reg td.c-yr,table.reg td.c-hp{display:none}
  table.reg td.c-nm .who{display:none}
  table.reg tr.gh{display:block}table.reg tr.gh td{display:block}
@@ -167,6 +168,28 @@ td.icons{white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .hbtns{display:flex;gap:8px;align-items:center}#bkp{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none}#dmsg{white-space:pre-line}
 .btn.del-m{color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,var(--line))}.btn.del-m:hover{background:var(--red-soft)}
+
+.ic.rfull{color:var(--amb)}
+.rp{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:10px;padding:10px 2px;border-top:1px solid var(--line);align-items:start}
+.rp:first-of-type{border-top:0}
+.rp-d{font-weight:600;font-size:14px;color:var(--pri)}
+.rp-w{white-space:pre-wrap;word-break:break-word}
+.rp-m{margin-bottom:2px}.rp-m .code,.rp-fix .code{font-size:12.5px;font-weight:600;color:var(--pri);background:var(--pri-soft);border-radius:6px;padding:1px 7px}
+.rp-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.btn.sm{min-height:34px;padding:4px 10px;font-size:13.5px;display:inline-flex;align-items:center;gap:4px;box-shadow:none}
+.rp-pend{display:inline-block;background:var(--amb);color:#fff;border-radius:6px;padding:0 6px;font-size:11.5px;font-weight:600}
+.rpbox{max-width:520px!important;max-height:92vh;overflow:auto}.rpbox h3{margin:0 0 12px}.rpbox .f{margin-bottom:12px;display:flex;flex-direction:column;gap:4px}
+.rp-fix{padding:8px 0;font-weight:600}
+.rp-th{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.tw{position:relative;width:84px;height:84px;border-radius:8px;overflow:hidden;background:var(--sunk);border:1px solid var(--line)}
+.tw img{width:100%;height:100%;object-fit:cover;display:block}
+.tw button{position:absolute;top:2px;right:2px;width:26px;height:26px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:17px;line-height:1;cursor:pointer}
+.rp-gal{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+.rp-gal a{display:block;border-radius:8px;overflow:hidden;background:var(--sunk);min-height:100px;cursor:zoom-in}.rp-gal img{width:100%;display:block}
+.dlg>div:has(.bkp){max-width:680px}
+table.bkp{width:100%;border-collapse:collapse;font-size:13.5px}table.bkp th,table.bkp td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}table.bkp td.n{text-align:right}table.bkp .bad{color:var(--red);font-weight:600}
+@media(max-width:600px){.rp{grid-template-columns:70px minmax(0,1fr)}.rp-a{grid-column:1/-1;justify-content:flex-start}}
+td.c-act{white-space:nowrap;text-align:right}.btn.rpq{color:var(--pri);border-color:var(--pri-soft)}
 
 body.locked header,body.locked main{display:none}
 .lg{min-height:100vh;display:grid;place-items:center;padding:20px}
@@ -199,6 +222,7 @@ body.locked header,body.locked main{display:none}
  <nav class="tabs" role="tablist">
   <button role="tab" id="t-reg" aria-selected="true">ทะเบียนเครื่องจักร</button>
   <button role="tab" id="t-fill" aria-selected="false">กรอกข้อมูล</button>
+  <button role="tab" id="t-rep" aria-selected="false">ประวัติซ่อม</button>
   <button role="tab" id="t-sum" aria-selected="false">สรุปอะไหล่รวม</button>
   <button role="tab" id="t-chk" aria-selected="false">จุดตรวจก่อนส่ง</button>
  </nav>
@@ -222,16 +246,18 @@ body.locked header,body.locked main{display:none}
    <div id="detail"></div>
   </div>
  </section>
+ <section id="v-rep" hidden></section>
  <section id="v-sum" hidden></section>
  <section id="v-chk" hidden></section>
 </main>
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tundo" hidden>เลิกทำ</button></div>
+<div class="dlg" id="rpdlg"></div>
 <div class="dlg" id="dlg"><div><p id="dmsg" style="margin-top:0"></p><div class="f" id="dextra"></div><div class="row"><button class="btn pri" id="dok">ตกลง</button><button class="btn" id="dno">ยกเลิก</button></div></div></div>
 
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-auth-compat.js"></script>
 <script src="vendor/firebase-firestore-compat.js"></script>
-<script src="config.js?v=1797679326"></script>
+<script src="config.js?v=1797843326"></script>
 <script>
 window.__startApp=function(RAW){
 
@@ -337,7 +363,7 @@ async function write(path,patch){
   s.busy=false; pending--;saveState();
 }
 let pending=0;
-function saveState(){const e=document.getElementById('msaved');if(e&&tab==='fill')e.textContent=pending?'กำลังบันทึก…':'บันทึกแล้ว ✓'}
+function saveState(){const e=document.getElementById('msaved');if(e&&tab==='fill')e.textContent=pending?(navigator.onLine?'กำลังบันทึก…':'รอส่ง (ไม่มีสัญญาณ)'):'บันทึกแล้ว ✓'}
 const draftDirty=()=>draft&&PF.some(f=>String(draft[f[0]]??'').trim()!==''&&String(draft[f[0]]??'')!==String((draft.id&&P[draft.id]?.[f[0]])??''));
 addEventListener('beforeunload',e=>{if(pending||Object.keys(mPatch).length||draftDirty()){e.preventDefault();e.returnValue=''}});
 let failBanner=false;
@@ -427,7 +453,8 @@ function detail(){
     <div class="row" style="margin:0"><button class="btn" id="copyp">คัดลอกจากเครื่องอื่น</button><button class="btn pri" id="addp">+ เพิ่มอะไหล่</button></div></div>
    ${isOff(m)?`<p class="warn">เครื่องนี้สถานะ "${esc(m.st)}" ไม่ต้องกรอกอะไหล่ (อะไหล่ที่มีอยู่จะไม่นับในสรุปและยอดรวม)</p>`:''}
    <div id="plist"></div><div id="pform"></div>
-  </div>`;
+  </div>
+  ${rpCard(m)}`;
   for(const f of MF)if(f[2]==='list'){const d=$('dl-m-'+f[0]);if(d)d.innerHTML=(O[f[3]]||[]).map(v=>`<option value="${esc(v)}">`).join('')}
   plist(); if(draft&&draft.mid===m.id)pform();
   const ms=$('msaved'); if(m.at){whoName(m.by).then(n=>{ms.textContent='แก้ล่าสุด '+new Date(m.at).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})+(n?' โดย '+n:'')})}
@@ -591,7 +618,7 @@ async function exportXlsx(){
   R.getColumn(1).width=4;R.getColumn(2).width=34;R.getColumn(3).width=90;
   const rl=[['ข้อมูลเครื่องจักรและอะไหล่ — SMC',16,true,HDR],['Export จากหน้าเว็บเมื่อ '+stamp+' • ไฟล์นี้ใช้สำหรับเปิดดูและนำเสนอ (ตัวเลขเป็นค่า ณ เวลา Export) • แก้ไขข้อมูลที่หน้าเว็บเท่านั้น',9,false,'595959'],[''],
     ['ชีตในไฟล์',12,true,HDR],['1) ข้อมูลเครื่องจักร — เครื่องทุกเครื่อง เรียงกลุ่ม AA → A → B → C พร้อมข้อมูลเครื่อง จำนวนอะไหล่ และมูลค่าใช้ต่อปี'],
-    ['2) รายการอะไหล่ — แบ่งบล็อกต่อเครื่อง (แถวสีฟ้า = เครื่อง) กดปุ่ม 1 / 2 มุมซ้ายบนเพื่อยุบ/ขยายดูอะไหล่'],['3) สรุปอะไหล่รวม — อะไหล่ชื่อ+สเปกเดียวกันจากทุกเครื่องรวมเป็นบรรทัดเดียว พร้อมคำแนะนำการสำรอง'],['4) จุดตรวจ — รายการที่ยังต้องแก้ที่หน้าเว็บ'],[''],
+    ['2) รายการอะไหล่ — แบ่งบล็อกต่อเครื่อง (แถวสีฟ้า = เครื่อง) กดปุ่ม 1 / 2 มุมซ้ายบนเพื่อยุบ/ขยายดูอะไหล่'],['3) สรุปอะไหล่รวม — อะไหล่ชื่อ+สเปกเดียวกันจากทุกเครื่องรวมเป็นบรรทัดเดียว พร้อมคำแนะนำการสำรอง'],['4) ประวัติการซ่อม — บันทึกการซ่อมของช่าง เรียงล่าสุดก่อน (รูปภาพดูที่หน้าเว็บ)'],['5) จุดตรวจ — รายการที่ยังต้องแก้ที่หน้าเว็บ'],[''],
     ['สีในไฟล์',12,true,HDR],['YEL|ช่องจำเป็นของข้อมูลเครื่อง'],['GRN|ช่องเสริม'],['BLU|แถวหัวเครื่องจักรในชีตรายการอะไหล่'],['ORG|อะไหล่ที่สัมผัสอาหารโดยตรง'],['RED|เครื่องกลุ่ม A (แดงเข้ม = AA)']];
   rl.forEach((r,i)=>{const row=i+1;let [t,sz=10,b=false,c='000000']=r;
     if(/^(YEL|GRN|BLU|ORG|RED)\|/.test(t)){const k=t.slice(0,3);R.getCell(row,2).fill=fill({YEL,GRN,BLU,ORG,RED:'FF7C80'}[k]);R.getCell(row,2).border=BOX;R.getCell(row,3).value=t.slice(4);R.getCell(row,3).font=font(10);return}
@@ -683,6 +710,17 @@ async function exportXlsx(){
   if(rows.length)S.autoFilter={from:{row:L0-1,column:1},to:{row:L0-1+rows.length,column:sh.length}};
   S.__fy=0;page(S,`${L0-1}:${L0-1}`);
 
+  /* --- ประวัติการซ่อม --- */
+  const H=wb.addWorksheet('ประวัติการซ่อม',{properties:{tabColor:{argb:'FFED7D31'}}});
+  const RPL=Object.values(typeof RP==='object'?RP:{}).sort(rpCmp);
+  title(H,'ประวัติการซ่อม','Export '+stamp+' • '+RPL.length+' ครั้ง • รูปภาพดูได้ที่หน้าเว็บ');
+  head(H,4,[['วันที่ซ่อม',13],['รหัส',8],['เครื่องจักร',30],['ตำแหน่ง',22],['ซ่อมอะไร / อาการ',55],['อะไหล่ที่ใช้',30],['รูป',7],['ผู้บันทึก',16]]);
+  RPL.forEach((r,i)=>{const m=mById(r.mid),rw=5+i;const [y,mo,dd]=(r.date||'').split('-').map(Number);
+    [y?new Date(Date.UTC(y,mo-1,dd)):null,r.mid,m?m.n:'',m?m.a:'',r.what,r.parts,(r.ph||[]).length||null,r.by].forEach((v,j)=>{const z=H.getCell(rw,j+1);z.value=v??null;z.border=BOX;z.font=font(9);z.alignment={vertical:'top',wrapText:true,horizontal:j===0||j===1||j===6?'center':undefined}});
+    H.getCell(rw,1).numFmt='d mmm yy'});
+  if(!RPL.length){H.getCell('A5').value='ยังไม่มีประวัติการซ่อม';H.getCell('A5').font=font(10,false,'595959',true)}
+  H.__fy=4;page(H,'4:4');
+
   /* --- จุดตรวจ --- */
   const K=wb.addWorksheet('จุดตรวจ',{properties:{tabColor:{argb:'FFC00000'}}});
   const C=checks(), bad=C.filter(c=>c.items.length).length;
@@ -719,11 +757,11 @@ function reg(){
     <select id="rg" aria-label="กลุ่ม"><option value="">ทุกกลุ่ม</option><option>AA</option><option>A</option><option>B</option><option>C</option></select>
     <select id="ra" aria-label="ตำแหน่ง"><option value="">ทุกตำแหน่ง</option>${areas.map(a=>`<option>${esc(a)}</option>`).join('')}</select>
     <select id="rs" aria-label="สถานะ"><option value="">ทุกสถานะ</option>${O['สถานะเครื่อง'].map(a=>`<option>${esc(a)}</option>`).join('')}</select></div>
-    <p class="who legend">สัญลักษณ์: ${mIcon({})} ยังไม่มีข้อมูลเครื่อง &nbsp; ${mIcon(Object.fromEntries(REQM.slice(0,3).map(k=>[k,1])))} กรอกบางส่วน &nbsp; ${mIcon(Object.fromEntries(REQM.map(k=>[k,1])))} ข้อมูลเครื่องครบ &nbsp;•&nbsp; ${pIcon({id:'-'})} ยังไม่มีอะไหล่ &nbsp; <span class="ic pfull"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M10.6 1.6a3.6 3.6 0 0 0-3.9 4.8L1.9 11.2a1.4 1.4 0 0 0 2 2l4.8-4.8a3.6 3.6 0 0 0 4.8-3.9l-2 2-2.1-.5-.5-2.1z" fill="currentColor"/></svg><b>n</b></span> มีอะไหล่ n รายการ • คลิกแถวเพื่อเปิด/กรอกข้อมูล</p>
-    <div class="scroll"><table class="reg"><thead><tr><th>รหัส</th><th>ชื่อเครื่องจักร</th><th>กลุ่ม</th><th>ตำแหน่ง / ห้อง</th><th>ประเภทอุปกรณ์</th><th>ยี่ห้อ / รุ่น</th><th>ปี</th><th>HP</th><th>สถานะ</th><th>ข้อมูล</th></tr></thead><tbody id="rbody"></tbody></table></div></div>`;
+    <p class="who legend">สัญลักษณ์: ${mIcon({})} ยังไม่มีข้อมูลเครื่อง &nbsp; ${mIcon(Object.fromEntries(REQM.slice(0,3).map(k=>[k,1])))} กรอกบางส่วน &nbsp; ${mIcon(Object.fromEntries(REQM.map(k=>[k,1])))} ข้อมูลเครื่องครบ &nbsp;•&nbsp; ${pIcon({id:'-'})} ยังไม่มีอะไหล่ &nbsp; <span class="ic pfull"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M10.6 1.6a3.6 3.6 0 0 0-3.9 4.8L1.9 11.2a1.4 1.4 0 0 0 2 2l4.8-4.8a3.6 3.6 0 0 0 4.8-3.9l-2 2-2.1-.5-.5-2.1z" fill="currentColor"/></svg><b>n</b></span> มีอะไหล่ n รายการ &nbsp; ${rIconN()} ซ่อมแล้ว n ครั้ง • คลิกแถวเพื่อเปิด/กรอกข้อมูล</p>
+    <div class="scroll"><table class="reg"><thead><tr><th>รหัส</th><th>ชื่อเครื่องจักร</th><th>กลุ่ม</th><th>ตำแหน่ง / ห้อง</th><th>ประเภทอุปกรณ์</th><th>ยี่ห้อ / รุ่น</th><th>ปี</th><th>HP</th><th>สถานะ</th><th>ข้อมูล</th><th></th></tr></thead><tbody id="rbody"></tbody></table></div></div>`;
     for(const k of['q','g','a','s']){const e=$('r'+k);e.value=R[k==='s'?'st':k]||'';e.addEventListener(k==='q'?'input':'change',()=>{R[k==='s'?'st':k]=e.value;regRows();snap()})}
-    v.addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr){setTab('fill');choose(tr.dataset.id)}});
-    v.addEventListener('keydown',e=>{const tr=e.target.closest('tr[data-id]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();setTab('fill');choose(tr.dataset.id)}});
+    v.addEventListener('click',e=>{if(e.target.closest('[data-rnew]'))return;const tr=e.target.closest('tr[data-id]');if(tr){setTab('fill');choose(tr.dataset.id)}});
+    v.addEventListener('keydown',e=>{if(e.target.closest('button'))return;const tr=e.target.closest('tr[data-id]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();setTab('fill');choose(tr.dataset.id)}});
   }
   regRows();
 }
@@ -734,10 +772,10 @@ function regRows(){
   $('rcount').innerHTML=`<h3>ทะเบียนเครื่องจักร SMC <span style="color:var(--mut);font-weight:500">${f.length===ms.length?ms.length+' เครื่อง':f.length+' จาก '+ms.length+' เครื่อง'}</span></h3><div class="chips">${O['สถานะเครื่อง'].filter(s=>cnt[s]).map(s=>`<span class="stp" style="--c:${STC[s]||'var(--st-off)'}">${esc(s)} ${cnt[s]}</span>`).join('')}</div>`;
   let h='',last=null;
   for(const m of f){const g=gLabel(m.g);
-    if(g!==last){h+=`<tr class="gh"><td colspan="10">${esc(g)} · ${f.filter(x=>gLabel(x.g)===g).length} เครื่อง</td></tr>`;last=g}
+    if(g!==last){h+=`<tr class="gh"><td colspan="11">${esc(g)} · ${f.filter(x=>gLabel(x.g)===g).length} เครื่อง</td></tr>`;last=g}
     const bm=[m.brand,m.model].filter(Boolean).join(' / ');
-    h+=`<tr data-id="${esc(m.id)}" tabindex="0" class="${isOff(m)?'off':''}"><td class="id c-id">${esc(m.id)}</td><td class="c-nm"><b>${esc(m.n)}</b>${m.c?`<div class="who">รหัสเดิม ${esc(m.c)}</div>`:''}</td><td class="c-g">${HI(m.g)?gTag(m.g):`<span class="gt">${esc(['B','C'].includes(m.g)?m.g:'-')}</span>`}</td><td class="c-ar">${esc(m.a)}${m.rm?`<div class="who">${esc(m.rm)}</div>`:''}</td><td class="c-ty">${esc(m.t||'-')}</td><td class="c-bm">${esc(bm||'-')}</td><td class="c-yr">${esc(m.year||'-')}</td><td class="n c-hp">${esc(m.hp??'-')}</td><td class="c-st"><span class="stp" style="--c:${STC[m.st]||'var(--st-off)'}">${esc(m.st||'-')}</span></td><td class="icons c-ic">${mIcon(m)}${pIcon(m)}</td></tr>`}
-  $('rbody').innerHTML=h||'<tr><td colspan="10" class="empty">ไม่พบเครื่อง</td></tr>';
+    h+=`<tr data-id="${esc(m.id)}" tabindex="0" class="${isOff(m)?'off':''}"><td class="id c-id">${esc(m.id)}</td><td class="c-nm"><b>${esc(m.n)}</b>${m.c?`<div class="who">รหัสเดิม ${esc(m.c)}</div>`:''}</td><td class="c-g">${HI(m.g)?gTag(m.g):`<span class="gt">${esc(['B','C'].includes(m.g)?m.g:'-')}</span>`}</td><td class="c-ar">${esc(m.a)}${m.rm?`<div class="who">${esc(m.rm)}</div>`:''}</td><td class="c-ty">${esc(m.t||'-')}</td><td class="c-bm">${esc(bm||'-')}</td><td class="c-yr">${esc(m.year||'-')}</td><td class="n c-hp">${esc(m.hp??'-')}</td><td class="c-st"><span class="stp" style="--c:${STC[m.st]||'var(--st-off)'}">${esc(m.st||'-')}</span></td><td class="icons c-ic">${mIcon(m)}${pIcon(m)}${rIcon(m)}</td><td class="c-act">${isOff(m)?'':`<button class="btn sm rpq" data-rnew="${esc(m.id)}" type="button" title="บันทึกการซ่อม ${esc(m.id)}">+ บันทึกซ่อม</button>`}</td></tr>`}
+  $('rbody').innerHTML=h||'<tr><td colspan="11" class="empty">ไม่พบเครื่อง</td></tr>';
 }
 
 /* ---------- สำรอง / กู้คืนฐานข้อมูล ---------- */
@@ -745,13 +783,14 @@ const BK_APP='SMC-machine-spareparts';
 function bkData(){
   const machines={};for(const id in MD)machines[id]=MD[id];
   const pm={};for(const p of Object.values(P)){(pm[p.mid]||(pm[p.mid]={items:{}})).items[p.id]=p}
-  return {app:BK_APP,ver:1,at:new Date().toISOString(),by:me||'',counts:{machines:Object.keys(machines).length,parts:Object.keys(P).length},machines,pm};
+  const rp={};for(const r of Object.values(typeof RP==='object'?RP:{})){const {id,_p,ts,ets,...x}=r;rp[id]={...x,ts:rpTime(r)}}
+  return {app:BK_APP,ver:1,at:new Date().toISOString(),by:me||'',counts:{machines:Object.keys(machines).length,parts:Object.keys(P).length,repairs:Object.keys(rp).length},machines,pm,rp};
 }
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`;
 async function bkSave(tag){
   if(!dl){toast('ดาวน์โหลดไฟล์ไม่ได้ในหน้านี้');return false}
   const d=bkData(),fn=`SMC_สำรองฐานข้อมูล_${tag||''}${ymd(new Date())}.json`;
-  try{await dl.save({filename:fn,data:new Blob([JSON.stringify(d,null,1)],{type:'application/json'})});toast(`สำรองแล้ว: เครื่อง ${d.counts.machines} • อะไหล่ ${d.counts.parts} รายการ`);return true}
+  try{await dl.save({filename:fn,data:new Blob([JSON.stringify(d,null,1)],{type:'application/json'})});toast(`สำรองแล้ว: เครื่อง ${d.counts.machines} • อะไหล่ ${d.counts.parts} รายการ • ประวัติซ่อม ${d.counts.repairs} ครั้ง`);return true}
   catch(e){if(e?.code!=='declined')toast('สำรองไม่สำเร็จ ('+(e?.code||'error')+')');return false}
 }
 async function bkLoad(file){
@@ -759,9 +798,24 @@ async function bkLoad(file){
   if(!d||d.app!==BK_APP||typeof d.machines!=='object'||typeof d.pm!=='object'){toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของหน้านี้');return}
   if(!db){toast('ยังไม่ได้เชื่อมฐานข้อมูล');return}
   if(pending||Object.keys(mPatch).length){toast('กำลังบันทึกข้อมูลอยู่ รอสักครู่แล้วลองใหม่');return}
-  const np=Object.values(d.pm).reduce((s,x)=>s+Object.values(x?.items||{}).filter(Boolean).length,0);
+  if(!navigator.onLine){toast('ต้องมีสัญญาณอินเทอร์เน็ตก่อนกู้คืน');return}
+  /* preview: what changes if this file is restored */
+  const fP={};for(const [mid,v] of Object.entries(d.pm))for(const [k,r] of Object.entries(v?.items||{}))if(r)fP[k]={...r,mid};
+  const fR=d.rp&&typeof d.rp==='object'?d.rp:{};
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const mGone=Object.keys(MD).filter(id=>!(id in d.machines)),mNew=Object.keys(d.machines).filter(id=>!(id in MD)),mChg=Object.keys(d.machines).filter(id=>id in MD&&!same(MD[id],d.machines[id]));
+  const pGone=Object.keys(P).filter(id=>!(id in fP)),pNew=Object.keys(fP).filter(id=>!(id in P)),pChg=Object.keys(fP).filter(id=>id in P&&!same({...P[id],id:undefined,mid:undefined},{...fP[id],id:undefined,mid:undefined}));
+  const rNew=Object.keys(fR).filter(id=>!(id in RP));
+  const nm=id=>{const m=mById(id);return id+(m?' '+m.n:'')};
+  const lst=a=>a.length?`<div class="who" style="margin:2px 0 0">${a.slice(0,8).map(x=>esc(x)).join(', ')}${a.length>8?` และอีก ${a.length-8}`:''}</div>`:'';
+  const row=(t,cur,fil,gone,nw,chg,gl)=>`<tr><td><b>${t}</b></td><td class="n">${cur}</td><td class="n">${fil}</td><td>${gone.length?`<span class="bad">หาย ${gone.length}</span>${gl?lst(gl):''}`:'-'}</td><td>${nw.length?'เพิ่ม '+nw.length:'-'}</td><td>${chg.length?'เปลี่ยน '+chg.length:'-'}</td></tr>`;
   const when=new Date(d.at).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'});
-  const ok=await ask(`กู้คืนจากไฟล์สำรองวันที่ ${when}\nเครื่องที่มีข้อมูล ${Object.keys(d.machines).length} • อะไหล่ ${np} รายการ\n\nข้อมูลปัจจุบันทั้งหมด (เครื่อง ${Object.keys(MD).length} • อะไหล่ ${Object.keys(P).length}) จะถูกแทนที่ด้วยข้อมูลในไฟล์ ระบบจะดาวน์โหลดไฟล์สำรองของข้อมูลปัจจุบันให้ก่อนอัตโนมัติ`);
+  const ok=await ask(`ตรวจก่อนกู้คืน — ไฟล์สำรองวันที่ ${when}`,`<div class="scroll"><table class="bkp"><thead><tr><th></th><th>ในระบบตอนนี้</th><th>ในไฟล์</th><th>จะหาย</th><th>จะเพิ่ม</th><th>จะเปลี่ยน</th></tr></thead><tbody>
+    ${row('ข้อมูลเครื่อง',Object.keys(MD).length,Object.keys(d.machines).length,mGone,mNew,mChg,mGone.map(nm))}
+    ${row('อะไหล่',Object.keys(P).length,Object.keys(fP).length,pGone,pNew,pChg,pGone.map(id=>P[id].mid+' '+(P[id].name||'')))}
+    <tr><td><b>ประวัติซ่อม</b></td><td class="n">${Object.keys(RP).length}</td><td class="n">${Object.keys(fR).length}</td><td>ไม่ลบ</td><td>${rNew.length?'เพิ่ม '+rNew.length:'-'}</td><td>-</td></tr></tbody></table></div>
+    <p class="who" style="margin:8px 0 0">ข้อมูลเครื่องและอะไหล่จะถูกแทนที่ด้วยข้อมูลในไฟล์ ประวัติซ่อมในระบบจะไม่ถูกลบ (เพิ่มเฉพาะรายการที่ยังไม่มี รูปภาพไม่อยู่ในไฟล์สำรอง) ระบบจะดาวน์โหลดไฟล์สำรองของข้อมูลปัจจุบันให้ก่อนอัตโนมัติ</p>
+    ${mGone.length||pGone.length?'<p class="warn" style="margin:8px 0 0">มีข้อมูลที่จะหาย ตรวจรายการด้านบนให้แน่ใจก่อนกดยืนยัน</p>':''}`);
   if(!ok)return;
   if(!await bkSave('ก่อนกู้คืน_')){toast('ยกเลิกการกู้คืน เพราะสำรองข้อมูลปัจจุบันไม่สำเร็จ');return}
   banner('กำลังกู้คืนข้อมูล… อย่าปิดหน้านี้');
@@ -772,11 +826,13 @@ async function bkLoad(file){
     for(const id of pmIds)if(!(id in d.pm))await db.doc('pm/'+id).delete();
     for(const [id,v] of Object.entries(d.machines))if(ids(id)&&v&&typeof v==='object')await db.doc('machines/'+id).set(v);
     for(const [id,v] of Object.entries(d.pm))if(ids(id)&&v&&typeof v==='object'){const it={};for(const [k,r] of Object.entries(v.items||{}))if(r&&ids(k))it[k]={...r,id:k,mid:id};await db.doc('pm/'+id).set({items:it})}
+    const F=window.__FB;if(F)for(const id of rNew){const r=fR[id];if(!ids(id)||!r||typeof r!=='object')continue;
+      await F.fs.doc('rp/'+id).set({mid:String(r.mid||''),date:String(r.date||''),what:String(r.what||''),parts:String(r.parts||''),ph:Array.isArray(r.ph)?r.ph.filter(ids):[],uid:String(r.uid||''),by:String(r.by||''),ts:F.Stamp(typeof r.ts==='number'?r.ts:Date.now())})}
     banner('');toast('กู้คืนข้อมูลเรียบร้อย');
   }catch(e){banner('กู้คืนไม่ครบ ('+(e?.code||'error')+') — ลองกู้คืนอีกครั้งจากไฟล์เดิม')}
 }
 async function bkMenu(){
-  const ok=await ask('สำรอง / กู้คืนฐานข้อมูล',`<p class="who" style="margin:0 0 10px">ไฟล์สำรอง (.json) เก็บข้อมูลเครื่องและอะไหล่ที่กรอกทั้งหมด ใช้กู้คืนกลับเข้าหน้านี้ได้ ส่วนไฟล์ Excel ใช้ดู/นำเสนอเท่านั้น</p>
+  const ok=await ask('สำรอง / กู้คืนฐานข้อมูล',`<p class="who" style="margin:0 0 10px">ไฟล์สำรอง (.json) เก็บข้อมูลเครื่อง อะไหล่ และประวัติซ่อม (ไม่รวมรูป) ทั้งหมด ใช้กู้คืนกลับเข้าหน้านี้ได้ ส่วนไฟล์ Excel ใช้ดู/นำเสนอเท่านั้น</p>
    <button class="btn pri" id="bk-save" type="button" style="margin-bottom:8px">⬇ ดาวน์โหลดไฟล์สำรองข้อมูล</button>
    ${window.__isAdmin?`<label class="btn" style="text-align:center;cursor:pointer">⬆ กู้คืนจากไฟล์สำรอง…<input type="file" id="bk-file" accept=".json,application/json" hidden></label>`:'<span class="who">กู้คืนข้อมูลได้เฉพาะแอดมิน</span>'}`,'ปิด');
 }
@@ -785,14 +841,157 @@ document.addEventListener('click',async e=>{const t=e.target.closest('#bk-save,#
   $('dlg').style.display='none';bkSave()});
 document.addEventListener('change',e=>{if(e.target.id==='bk-file'&&e.target.files[0]){const f=e.target.files[0];$('dlg').style.display='none';bkLoad(f)}});
 
+/* ---------- ประวัติการซ่อม (Firebase only) ----------
+   rp/<id>  : {mid,date:'YYYY-MM-DD',what,parts,ph:[photoIds],uid,by,ts(server time),ets?}
+   rpi/<id> : {rid,mid,uid,ts,d:'data:image/jpeg;base64,...'}  — photos are separate docs, loaded only when opened */
+let RP={}, RPX=null, RPREF=null;
+const RP_MAX=5, RP_EDIT_MS=24*3600e3;
+const FBX=()=>window.__FB;
+const rpTime=r=>r.ts&&r.ts.toMillis?r.ts.toMillis():(typeof r.ts==='number'?r.ts:null);
+const rpOf=mid=>{if(RPREF!==RP){RPX={};for(const r of Object.values(RP))(RPX[r.mid]||(RPX[r.mid]=[])).push(r);for(const k in RPX)RPX[k].sort(rpCmp);RPREF=RP}return RPX[mid]||[]};
+const rpCmp=(a,b)=>(b.date||'').localeCompare(a.date||'')||((rpTime(b)||9e15)-(rpTime(a)||9e15));
+const rpCan=r=>{if(window.__isAdmin)return true;if(!r||r.uid!==me)return false;const t=rpTime(r);return t==null||Date.now()-t<RP_EDIT_MS};
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const thDate=s=>{if(!s)return '-';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})};
+const CAM='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 5h2.5l1.2-1.8h4.6L11.5 5H14v8H2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="9" r="2.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
+function rIcon(m){const n=rpOf(m.id).length;const t=n?`ซ่อมแล้ว ${n} ครั้ง`:'ยังไม่มีประวัติซ่อม';
+  return `<span class="ic ${n?'rfull':'none'}" title="${t}" aria-label="${t}"><svg viewBox="0 0 16 16" width="16" height="16"><rect x="2.2" y="2.5" width="11.6" height="11.5" rx="1.6" fill="${n?'currentColor':'none'}" stroke="currentColor" stroke-width="1.3"/><path d="M5 6.5h6M5 9h6M5 11.5h3.5" stroke="${n?'#fff':'currentColor'}" stroke-width="1.2"/></svg>${n?`<b>${n}</b>`:''}</span>`}
+
+const rIconN=()=>`<span class="ic rfull"><svg viewBox="0 0 16 16" width="16" height="16"><rect x="2.2" y="2.5" width="11.6" height="11.5" rx="1.6" fill="currentColor" stroke="currentColor" stroke-width="1.3"/><path d="M5 6.5h6M5 9h6M5 11.5h3.5" stroke="#fff" stroke-width="1.2"/></svg><b>n</b></span>`;
+/* one repair row (used on the machine page and in the history tab) */
+function rpRow(r,showM){const m=showM?mById(r.mid):null;const n=(r.ph||[]).length;
+  return `<div class="rp" data-rid="${esc(r.id)}">
+   <div class="rp-d">${esc(thDate(r.date))}</div>
+   <div class="rp-b">${showM?`<div class="rp-m"><span class="code">${esc(r.mid)}</span> <b>${esc(m?m.n:'(ไม่พบเครื่อง)')}</b>${m?` <span class="who">${esc(m.a)}</span>`:''}</div>`:''}
+    <div class="rp-w">${esc(r.what)}</div>
+    ${r.parts?`<div class="who">อะไหล่ที่ใช้: ${esc(r.parts)}</div>`:''}
+    <div class="who">บันทึกโดย ${esc(r.by||'-')}${r._p?' <span class="rp-pend">รอส่ง</span>':''}</div></div>
+   <div class="rp-a">${n?`<button class="btn sm" data-rv="${esc(r.id)}" type="button">${CAM} ${n} รูป</button>`:''}${rpCan(r)?`<button class="btn sm" data-re="${esc(r.id)}" type="button">แก้ไข</button><button class="btn sm icon-del" data-rd="${esc(r.id)}" type="button" aria-label="ลบ" title="ลบ"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button>`:''}</div>
+  </div>`}
+function rpCard(m){const rs=rpOf(m.id);
+  return `<div class="card" id="rpcard"><div class="sec"><h3><span class="step">3</span>ประวัติการซ่อม <span style="color:var(--mut);font-weight:500;font-size:15px">${rs.length} ครั้ง</span></h3>
+   <button class="btn pri" data-rnew="${esc(m.id)}" type="button">+ บันทึกการซ่อม</button></div>
+   ${rs.length?rs.map(r=>rpRow(r,false)).join(''):'<p class="empty">ยังไม่มีประวัติการซ่อม</p>'}</div>`}
+function rpCardRefresh(){const c=$('rpcard');const m=mById(sel);if(c&&m)c.outerHTML=rpCard(m)}
+
+/* ---- history tab ---- */
+let RF={q:'',a:'',mo:''};
+function repView(){const v=$('v-rep');
+  if(!v.dataset.ok){v.dataset.ok=1;const areas=[...new Set(MASTER.map(m=>m.a))];
+    v.innerHTML=`<div class="card"><div class="sec"><h3 id="rpcount">ประวัติการซ่อม</h3><button class="btn pri" data-rnew="" type="button">+ บันทึกการซ่อม</button></div>
+    <div class="rfil"><input id="rpq" type="search" placeholder="ค้นหา เครื่อง / อาการ / อะไหล่ / ผู้บันทึก" aria-label="ค้นหา">
+    <select id="rpa" aria-label="ตำแหน่ง"><option value="">ทุกตำแหน่ง</option>${areas.map(a=>`<option>${esc(a)}</option>`).join('')}</select>
+    <input id="rpm" type="month" aria-label="เดือน" title="เลือกเดือน (เว้นว่าง = ทุกเดือน)"></div>
+    <div id="rplist"></div></div>`;
+    $('rpq').value=RF.q;$('rpa').value=RF.a;$('rpm').value=RF.mo;
+    $('rpq').addEventListener('input',e=>{RF.q=e.target.value;repRows()});
+    $('rpa').addEventListener('change',e=>{RF.a=e.target.value;repRows()});
+    $('rpm').addEventListener('change',e=>{RF.mo=e.target.value;repRows()});
+  }
+  repRows()}
+function repRows(){if(!$('rplist'))return;const ql=RF.q.trim().toLowerCase();
+  const all=Object.values(RP).sort(rpCmp);
+  const f=all.filter(r=>{const m=mById(r.mid);return(!RF.a||(m&&m.a===RF.a))&&(!RF.mo||(r.date||'').startsWith(RF.mo))&&(!ql||[r.mid,m?.n,r.what,r.parts,r.by].join(' ').toLowerCase().includes(ql))});
+  $('rpcount').innerHTML=`ประวัติการซ่อม <span style="color:var(--mut);font-weight:500">${f.length===all.length?all.length+' ครั้ง':f.length+' จาก '+all.length+' ครั้ง'}</span>`;
+  $('rplist').innerHTML=f.length?f.map(r=>rpRow(r,true)).join(''):'<p class="empty">'+(all.length?'ไม่พบรายการ':'ยังไม่มีประวัติการซ่อม กด "+ บันทึกการซ่อม" เพื่อเริ่ม')+'</p>'}
+
+/* ---- photo compression: any format the browser can open (iPhone photos arrive as JPEG), EXIF rotation applied ---- */
+async function shrink(file){
+  let src;
+  try{src=await createImageBitmap(file,{imageOrientation:'from-image'})}
+  catch(e){src=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('decode'))};im.src=u})}
+  const W0=src.width||src.naturalWidth,H0=src.height||src.naturalHeight;
+  for(const [side,q] of [[1280,.72],[1280,.6],[1024,.6],[900,.5],[720,.5]]){
+    const s=Math.min(1,side/Math.max(W0,H0)),w=Math.round(W0*s),h=Math.round(H0*s);
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(src,0,0,w,h);
+    const d=c.toDataURL('image/jpeg',q);if(d.length<=330000)return d}
+  throw new Error('big')}
+
+/* ---- add / edit form ---- */
+let RD=null; // {id?,mid,date,what,parts,keep:[photoIds],add:[dataURLs]}
+function rpOpen(rec,mid){
+  RD=rec?{id:rec.id,mid:rec.mid,date:rec.date,what:rec.what||'',parts:rec.parts||'',keep:[...(rec.ph||[])],add:[]}:{mid:mid||'',date:today(),what:'',parts:'',keep:[],add:[]};
+  const ms=[...machines()].sort((a,b)=>a.id.localeCompare(b.id));
+  $('rpdlg').innerHTML=`<div class="box rpbox" role="dialog" aria-modal="true" aria-labelledby="rph">
+   <h3 id="rph">${RD.id?'แก้ไขบันทึกการซ่อม':'บันทึกการซ่อม'}</h3>
+   <div class="f r"><label for="rp-mid">เครื่องจักร <i>*</i></label>${mid||RD.id?`<div class="rp-fix"><span class="code">${esc(RD.mid)}</span> ${esc(mById(RD.mid)?.n||'')}</div>`:
+     `<select id="rp-mid"><option value="">— เลือกเครื่อง —</option>${ms.map(m=>`<option value="${esc(m.id)}">${esc(m.id)} · ${esc(m.n)}</option>`).join('')}</select>`}</div>
+   <div class="f r"><label for="rp-date">วันที่ซ่อม <i>*</i></label><input id="rp-date" type="date" value="${esc(RD.date)}" max="${today()}"></div>
+   <div class="f r"><label for="rp-what">ซ่อมอะไร / อาการ <i>*</i></label><textarea id="rp-what" rows="3" placeholder="เช่น ใบมีดบิ่น เปลี่ยนใบมีดใหม่">${esc(RD.what)}</textarea></div>
+   <div class="f o"><label for="rp-parts">อะไหล่ที่ใช้ (ถ้ามี)</label><input id="rp-parts" value="${esc(RD.parts)}" placeholder="เช่น ใบมีด 2 ใบ, ซีลยาง"></div>
+   <div class="f o"><label>รูปภาพ (สูงสุด ${RP_MAX} รูป ย่อขนาดอัตโนมัติ)</label>
+    <div class="rp-th" id="rp-th"></div>
+    <label class="btn" id="rp-addph" style="cursor:pointer;text-align:center">${CAM} ถ่าย / เลือกรูป<input type="file" id="rp-file" accept="image/*" multiple hidden></label></div>
+   <p class="warn" id="rp-err" hidden></p>
+   <div class="row"><button class="btn" id="rp-cancel" type="button">ยกเลิก</button><button class="btn pri" id="rp-save" type="button">บันทึก</button></div></div>`;
+  $('rpdlg').style.display='flex';rpThumbs();setTimeout(()=>($('rp-mid')||$('rp-what')).focus(),30)}
+async function rpThumbs(){const t=$('rp-th');if(!t)return;
+  const keep=RD.keep.map((id,i)=>`<div class="tw"><img data-k="${esc(id)}" alt="รูปที่ ${i+1}"><button type="button" data-xk="${i}" aria-label="ลบรูป">×</button></div>`);
+  const add=RD.add.map((d,i)=>`<div class="tw"><img src="${d}" alt="รูปใหม่ ${i+1}"><button type="button" data-xa="${i}" aria-label="ลบรูป">×</button></div>`);
+  t.innerHTML=keep.join('')+add.join('');$('rp-addph').hidden=RD.keep.length+RD.add.length>=RP_MAX;
+  for(const im of t.querySelectorAll('img[data-k]'))rpImg(im.dataset.k).then(d=>{if(d)im.src=d}).catch(()=>{})}
+const RPI={};
+async function rpImg(id){if(RPI[id]!==undefined)return RPI[id];const g=await FBX().fs.doc('rpi/'+id).get();RPI[id]=g.exists?g.data().d:null;return RPI[id]}
+function rpErr(t){const e=$('rp-err');if(!e)return;e.textContent=t||'';e.hidden=!t}
+function rpClose(){$('rpdlg').style.display='none';$('rpdlg').innerHTML='';RD=null}
+async function rpFiles(files){const room=RP_MAX-RD.keep.length-RD.add.length;const fl=[...files];
+  if(fl.length>room)toast(`เพิ่มได้อีก ${room} รูป (สูงสุด ${RP_MAX} รูปต่อครั้ง)`);
+  const b=$('rp-save');b.disabled=true;b.textContent='กำลังย่อรูป…';let bad=0;
+  for(const f of fl.slice(0,room)){try{RD.add.push(await shrink(f))}catch(e){bad++}}
+  b.disabled=false;b.textContent='บันทึก';rpThumbs();if(bad)rpErr(`เปิดรูปไม่ได้ ${bad} รูป (ไฟล์อาจไม่ใช่รูปภาพ) ลองเลือกรูปอื่น`)}
+async function rpSave(){const F=FBX();if(!F){toast('ยังไม่ได้เชื่อมฐานข้อมูล');return}
+  const mid=RD.id?RD.mid:(RD.mid||$('rp-mid')?.value||''),date=$('rp-date').value,what=$('rp-what').value.trim(),parts=$('rp-parts').value.trim();
+  if(!mid){rpErr('เลือกเครื่องจักรก่อน');return}if(!date){rpErr('ใส่วันที่ซ่อม');return}if(date>today()){rpErr('วันที่ซ่อมต้องไม่เกินวันนี้');return}if(!what){rpErr('ใส่ว่าซ่อมอะไร / อาการ');return}
+  const fs=F.fs,TS=F.TS(),old=RD.id?RP[RD.id]:null,rid=RD.id||fs.collection('rp').doc().id;
+  const ops=[],newIds=[];
+  for(const d of RD.add){const pid=fs.collection('rpi').doc().id;newIds.push(pid);RPI[pid]=d;ops.push(fs.doc('rpi/'+pid).set({rid,mid,uid:me,ts:TS,d}))}
+  const ph=[...RD.keep,...newIds];
+  const rec=old?{mid,date,what,parts,ph,uid:old.uid,by:old.by||'',ts:old.ts,ets:TS,eby:me}:{mid,date,what,parts,ph,uid:me,by:(window.__myName||''),ts:TS};
+  ops.push(fs.doc('rp/'+rid).set(rec));
+  if(old)for(const id of (old.ph||[]))if(!ph.includes(id))ops.push(fs.doc('rpi/'+id).delete());
+  rpClose();
+  toast(navigator.onLine?'บันทึกการซ่อมแล้ว':'บันทึกในเครื่องแล้ว จะส่งเองเมื่อมีสัญญาณ');
+  Promise.all(ops).then(okWrite).catch(e=>{console.error(e);banner('บันทึกการซ่อมไม่สำเร็จ ('+(e.code||'error')+') — '+(e.code==='permission-denied'?'แก้ไขได้เฉพาะของตัวเองภายใน 24 ชม.':'ลองใหม่อีกครั้ง'))})}
+async function rpDel(id){const r=RP[id];if(!r)return;
+  if(!await ask(`ลบบันทึกการซ่อม ${r.mid} วันที่ ${thDate(r.date)}?\n"${r.what}"`))return;
+  const fs=FBX().fs;Promise.all([...(r.ph||[]).map(p=>fs.doc('rpi/'+p).delete()),fs.doc('rp/'+id).delete()]).then(()=>toast('ลบแล้ว')).catch(e=>banner('ลบไม่สำเร็จ ('+(e.code||'error')+')'))}
+async function rpView(id){const r=RP[id];if(!r)return;
+  $('rpdlg').innerHTML=`<div class="box rpbox" role="dialog" aria-modal="true"><h3>${esc(r.mid)} · ${esc(thDate(r.date))}</h3><p style="margin:0 0 10px">${esc(r.what)}</p>
+   <div class="rp-gal">${(r.ph||[]).map((p,i)=>`<a target="_blank" rel="noopener" data-full="${esc(p)}"><img data-k="${esc(p)}" alt="รูปที่ ${i+1}"></a>`).join('')}</div>
+   <div class="row"><button class="btn" id="rp-cancel" type="button">ปิด</button></div></div>`;
+  $('rpdlg').style.display='flex';
+  for(const im of $('rpdlg').querySelectorAll('img[data-k]'))rpImg(im.dataset.k).then(d=>{if(d){im.src=d;im.parentNode.dataset.ok=1}else im.replaceWith(Object.assign(document.createElement('span'),{className:'who',textContent:'รูปนี้ยังไม่ถูกส่งหรือถูกลบแล้ว'}))}).catch(()=>{})}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-rnew],[data-re],[data-rd],[data-rv],#rp-cancel,#rp-save,[data-xk],[data-xa],[data-full]');if(!t)return;
+  if(t.dataset.rnew!==undefined){if(readOnly){toast('บัญชีนี้ดูข้อมูลได้อย่างเดียว');return}rpOpen(null,t.dataset.rnew)}
+  else if(t.dataset.re)rpOpen(RP[t.dataset.re]);
+  else if(t.dataset.rd)rpDel(t.dataset.rd);
+  else if(t.dataset.rv)rpView(t.dataset.rv);
+  else if(t.id==='rp-cancel')rpClose();
+  else if(t.id==='rp-save')rpSave();
+  else if(t.dataset.xk!==undefined){RD.keep.splice(+t.dataset.xk,1);rpThumbs()}
+  else if(t.dataset.xa!==undefined){RD.add.splice(+t.dataset.xa,1);rpThumbs()}
+  else if(t.dataset.full){e.preventDefault();const d=RPI[t.dataset.full];if(d){const w=open();if(w){w.document.write(`<title>รูป</title><body style="margin:0;background:#111"><img src="${d}" style="max-width:100%;display:block;margin:auto">`);w.document.close()}}}});
+document.addEventListener('change',e=>{if(e.target.id==='rp-file'&&e.target.files.length){rpFiles(e.target.files);e.target.value=''}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('rpdlg')?.style.display==='flex')rpClose()});
+
+/* ---- offline indicator ---- */
+function netState(){if(!navigator.onLine)banner('ไม่มีสัญญาณอินเทอร์เน็ต — กรอกต่อได้ ข้อมูลเก็บไว้ในเครื่องและจะส่งเองเมื่อมีสัญญาณ (อย่าออกจากระบบจนกว่าจะส่งครบ)');else if(!failBanner)banner('');saveState()}
+addEventListener('online',netState);addEventListener('offline',netState);
+
+function rpSubscribe(){const F=FBX();if(!F)return;
+  F.fs.collection('rp').onSnapshot({includeMetadataChanges:true},s=>{const o={};for(const d of s.docs)o[d.id]={...d.data(),id:d.id,_p:d.metadata.hasPendingWrites};RP=o;
+    if(tab==='rep')repRows();else if(tab==='reg')regRows();else if(tab==='fill')rpCardRefresh()},
+    e=>banner('อ่านประวัติการซ่อมไม่ได้ ('+e.code+')'));
+  if(!navigator.onLine)netState()}
+
 /* ---------- views ---------- */
-function setTab(t){tab=t;$('kpis').style.display=t==='reg'?'none':'';for(const k of['reg','fill','sum','chk']){$('t-'+k).setAttribute('aria-selected',k===t);$('v-'+k).hidden=k!==t}
-  if(t==='sum')summary();if(t==='chk')chkView();if(t==='reg')reg();snap()}
+function setTab(t){tab=t;$('kpis').style.display=t==='reg'||t==='rep'?'none':'';for(const k of['reg','fill','rep','sum','chk']){$('t-'+k).setAttribute('aria-selected',k===t);$('v-'+k).hidden=k!==t}
+  if(t==='sum')summary();if(t==='chk')chkView();if(t==='reg')reg();if(t==='rep')repView();snap()}
 function refresh(){kpis();list();
   if(tab==='fill'){const a=document.activeElement, inForm=a&&a.closest&&(a.closest('#mform')||a.closest('.pform'));
     if(inForm){plist();const m=mById(sel);for(const f of MF){const e=$('m-'+f[0]);if(e&&e!==a&&e.value!==String(m[f[0]]??''))e.value=m[f[0]]??''}}
     else detail()}
-  else if(tab==='sum')summary();else if(tab==='reg')reg();else chkView();}
+  else if(tab==='sum')summary();else if(tab==='reg')reg();else if(tab==='rep')repView();else chkView();}
 function choose(id){sel=id;draft=null;mTch=[];list();detail();snap();if(innerWidth<860)$('detail').scrollIntoView({behavior:'smooth'})}
 function snap(){hot?.snapshot(()=>({sel,tab,draft,fStat,fArea,q,fGrp,sortBy,R}))}
 
@@ -810,7 +1009,7 @@ $('q').oninput=e=>{q=e.target.value;list();snap()};
 $('fa').onchange=e=>{fArea=e.target.value;list();snap()};
 $('fg').onchange=e=>{fGrp=e.target.value;list();snap()};
 $('so').onchange=e=>{sortBy=e.target.value;list();snap()};
-for(const k of['reg','fill','sum','chk'])$('t-'+k).onclick=()=>setTab(k);
+for(const k of['reg','fill','rep','sum','chk'])$('t-'+k).onclick=()=>setTab(k);
 $('exp').onclick=exportXlsx;
 $('detail').addEventListener('input',e=>{const t=e.target;
   if(t.closest('#mform')&&t.dataset.k&&t.tagName==='INPUT'){mChange(t.dataset.k,t.value)}
@@ -867,6 +1066,7 @@ hot?.ready?hot.ready(start):start(hot?.data??{});
   let gotM=false,gotP=false;const clr=()=>{if(gotM&&gotP){clearTimeout(timer);banner(readOnly?'บัญชีนี้ดูข้อมูลได้อย่างเดียว แก้ไขไม่ได้ — ติดต่อแอดมิน':'')}};
   db.collection('machines').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]={...d.data()};
     for(const id in mTimers)if(MD[id]&&o[id]&&(o[id].at||0)<(MD[id].at||0))o[id]=MD[id];MD=o;if(!s.metadata.fromCache){gotM=true;clr()}refresh()},e=>{clearTimeout(timer);banner('อ่านข้อมูลเครื่องไม่ได้ ('+e.code+')')});
+  rpSubscribe();
   db.collection('pm').onSnapshot(s=>{const o={};for(const d of s.docs){const it=d.data().items||{};for(const k in it)if(it[k])o[k]={...it[k],id:k,mid:d.id}}P=o;if(!s.metadata.fromCache){gotP=true;clr()}refresh()},e=>{clearTimeout(timer);banner('อ่านข้อมูลอะไหล่ไม่ได้ ('+e.code+')')});
 })();
 };
@@ -882,7 +1082,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 if(!CFG.projectId){document.addEventListener('DOMContentLoaded',()=>{$('lg-err').textContent='ยังไม่ได้ใส่ค่า Firebase ในไฟล์ config.js'});return}
 firebase.initializeApp(CFG);
 const auth=firebase.auth(), fs=firebase.firestore();
+/* test copy of the site keeps its data under test/root/... so it never touches the real data */
+const PFX=window.DB_PREFIX||'';
+if(PFX)document.addEventListener('DOMContentLoaded',()=>{document.title='[ทดสอบ] '+document.title;const r=document.createElement('div');r.textContent='หน้าทดสอบ — ข้อมูลแยกจากของจริง';r.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:20;background:#b45309;color:#fff;text-align:center;font:600 13px/1.9 system-ui;pointer-events:none';document.body.appendChild(r)});
 if(window.FB_EMULATOR){auth.useEmulator('http://127.0.0.1:9099',{disableWarnings:true});fs.useEmulator('127.0.0.1',8085)}
+/* offline: keep data + unsent writes in the browser (IndexedDB), send when back online */
+fs.enablePersistence({synchronizeTabs:true}).catch(e=>console.warn('offline cache off:',e.code));
+window.__FB={fs:{doc:p=>fs.doc(PFX+p),collection:p=>fs.collection(PFX+p)},TS:()=>firebase.firestore.FieldValue.serverTimestamp(),Stamp:ms=>firebase.firestore.Timestamp.fromMillis(ms)};
 
 /* ---- error codes mapped to the ones app.js expects ---- */
 const CODE={'not-found':'invalid_argument','permission-denied':'invalid_argument','invalid-argument':'invalid_argument','unauthenticated':'invalid_argument',
@@ -891,26 +1097,26 @@ const mapErr=e=>({code:CODE[e&&e.code]||'unavailable',message:(e&&e.message)||St
 const W=p=>p.catch(e=>{throw mapErr(e)});
 const snapDoc=d=>({id:d.id,exists:d.exists,data:()=>d.data(),metadata:d.metadata});
 
-function doc(path){const r=fs.doc(path);return{id:r.id,path,
+function doc(path){const r=fs.doc(PFX+path);return{id:r.id,path,
   get:()=>W(r.get().then(snapDoc)),
   set:d=>W(r.set(d)),
   /* claude.ai update() merges nested objects; Firestore set(merge) does the same */
   update:d=>W(r.set(d,{merge:true})),
   delete:()=>W(r.delete()),
-  acquire:async({holder,ttlMs=30000}={})=>{const L=fs.doc('locks/'+path.replace(/\//g,'_'));
+  acquire:async({holder,ttlMs=30000}={})=>{const L=fs.doc(PFX+'locks/'+path.replace(/\//g,'_'));
     try{return await fs.runTransaction(async t=>{const g=await t.get(L);const now=Date.now();
       if(g.exists&&g.data().exp>now&&g.data().holder!==holder)return{acquired:false};
       t.set(L,{holder,exp:now+Math.min(Math.max(ttlMs,1000),600000)});return{acquired:true}})}catch(e){throw mapErr(e)}},
   onSnapshot:(next,err)=>r.onSnapshot({includeMetadataChanges:true},d=>next(snapDoc(d)),e=>err&&err(mapErr(e)))}}
-function collection(path){const c=fs.collection(path);return{path,doc:id=>doc(path+'/'+id),
+function collection(path){const c=fs.collection(PFX+path);return{path,doc:id=>doc(path+'/'+id),
   get:()=>W(c.get().then(s=>({docs:s.docs.map(snapDoc),size:s.size,empty:s.empty,metadata:s.metadata}))),
   onSnapshot:(next,err)=>c.onSnapshot({includeMetadataChanges:true},s=>next({docs:s.docs.map(snapDoc),size:s.size,empty:s.empty,metadata:s.metadata}),e=>err&&err(mapErr(e)))}}
 const DB={doc,collection};
 
 const USER={id:async()=>auth.currentUser?auth.currentUser.uid:null,can:async()=>true,
-  profiles:async ids=>{const o={};await Promise.all(ids.map(async id=>{try{const g=await fs.doc('users/'+id).get();o[id]=g.exists?{name:g.data().name||''}:null}catch(e){o[id]=null}}));return o}};
+  profiles:async ids=>{const o={};await Promise.all(ids.map(async id=>{try{const g=await fs.doc(PFX+'users/'+id).get();o[id]=g.exists?{name:g.data().name||''}:null}catch(e){o[id]=null}}));return o}};
 const DL={save:async({filename,data})=>{const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{status:'saved'}}};
-const HK='smc-ui-'+(CFG.projectId||'');
+const HK='smc-ui-'+(CFG.projectId||'')+(PFX?'-test':'');
 const HOT={data:(()=>{try{return JSON.parse(localStorage.getItem(HK)||'{}')}catch(e){return{}}})(),snapshot(fn){try{localStorage.setItem(HK,JSON.stringify(fn()))}catch(e){}}};
 window.claude={use:async n=>({db:DB,user:USER,downloads:DL})[n]||null,hot:HOT};
 
@@ -922,13 +1128,13 @@ window.__isAdmin=false;
 async function afterLogin(u){
   // admin = allowed by firestore.rules to read admin/check (email never appears in the page)
   window.__isAdmin=ADMINS.includes((u.email||'').toLowerCase());
-  if(!window.__isAdmin){try{await fs.doc('admin/check').get();window.__isAdmin=true}catch(e){}}
+  if(!window.__isAdmin){try{await fs.doc(PFX+'admin/check').get();window.__isAdmin=true}catch(e){}}
   $('who').textContent='';
-  let prof=null;try{const g=await fs.doc('users/'+u.uid).get();prof=g.exists?g.data():null}catch(e){}
+  let prof=null;try{const g=await fs.doc(PFX+'users/'+u.uid).get();prof=g.exists?g.data():null}catch(e){}
   if(!prof||!prof.name){await askName(u,prof);return}
-  $('who').textContent=prof.name+(window.__isAdmin?' (แอดมิน)':'');
+  window.__myName=prof.name;$('who').textContent=prof.name+(window.__isAdmin?' (แอดมิน)':'');
   let RAW=null;
-  try{const g=await fs.doc('config/master').get();if(g.exists)RAW=g.data()}catch(e){gate(`<h2>เชื่อมฐานข้อมูลไม่ได้</h2><p>${esc(e.message||e)}</p><button class="btn pri" onclick="location.reload()">ลองใหม่</button>`);return}
+  try{const g=await fs.doc(PFX+'config/master').get();if(g.exists)RAW=g.data()}catch(e){gate(`<h2>เชื่อมฐานข้อมูลไม่ได้</h2><p>${esc(e.message||e)}</p><button class="btn pri" onclick="location.reload()">ลองใหม่</button>`);return}
   if(!RAW||!Array.isArray(RAW.m)){
     if(window.__isAdmin)gate(`<h2>ตั้งค่าครั้งแรก</h2><p>ยังไม่มีรายชื่อเครื่องจักรในฐานข้อมูล เลือกไฟล์ <b>smc_master.json</b> (จากโฟลเดอร์ Spare-parts/firebase) เพื่อนำเข้า</p><label class="btn pri" style="display:inline-block;cursor:pointer">เลือกไฟล์ smc_master.json<input type="file" id="mfile" accept=".json" hidden></label><p class="who" id="merr"></p>`);
     else gate('<h2>ระบบยังไม่พร้อมใช้งาน</h2><p>แอดมินยังไม่ได้ตั้งค่ารายชื่อเครื่องจักร แจ้งแอดมินแล้วลองใหม่</p><button class="btn" id="lg-out2">ออกจากระบบ</button>');
@@ -942,12 +1148,18 @@ async function askName(u,prof){
 }
 document.addEventListener('click',async e=>{const t=e.target;
   if(t.id==='nm-ok'){const n=$('nm-in').value.trim();if(!n)return;const u=auth.currentUser;
-    try{await fs.doc('users/'+u.uid).set({name:n,email:u.email||'',at:Date.now()},{merge:true});afterLogin(u)}catch(err){alertBox('บันทึกชื่อไม่ได้: '+err.message)}}
-  if(t.id==='logout'||t.id==='lg-out2'){if(t.id==='logout'&&!confirm('ออกจากระบบ?'))return;await auth.signOut();localStorage.removeItem(HK);location.reload()}
+    try{await fs.doc(PFX+'users/'+u.uid).set({name:n,email:u.email||'',at:Date.now()},{merge:true});afterLogin(u)}catch(err){alertBox('บันทึกชื่อไม่ได้: '+err.message)}}
+  if(t.id==='logout'||t.id==='lg-out2'){
+    if(t.id==='logout'){let unsent=false;try{await Promise.race([fs.waitForPendingWrites().then(()=>false),new Promise(r=>setTimeout(()=>r(true),1500))]).then(v=>unsent=v)}catch(e){}
+      if(!confirm(unsent?'ยังมีข้อมูลที่ยังไม่ได้ส่ง (ไม่มีสัญญาณ) ถ้าออกตอนนี้ข้อมูลนั้นจะหาย\nออกจากระบบจริงหรือไม่?':'ออกจากระบบ?'))return}
+    await auth.signOut();localStorage.removeItem(HK);
+    /* shared computer: wipe the offline copy */
+    try{await fs.terminate();await fs.clearPersistence()}catch(e){}
+    location.reload()}
 });
 document.addEventListener('change',async e=>{if(e.target.id!=='mfile'||!e.target.files[0])return;
   try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.m)||!d.o)throw new Error('ไฟล์ไม่ถูกต้อง');
-    await fs.doc('config/master').set({m:d.m,o:d.o,at:Date.now(),by:auth.currentUser.uid});afterLogin(auth.currentUser)}
+    await fs.doc(PFX+'config/master').set({m:d.m,o:d.o,at:Date.now(),by:auth.currentUser.uid});afterLogin(auth.currentUser)}
   catch(err){$('merr').textContent='นำเข้าไม่สำเร็จ: '+(err.message||err)}});
 function alertBox(m){$('lg-err').textContent=m}
 const MSG={'auth/invalid-credential':'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง','auth/wrong-password':'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง','auth/user-not-found':'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง','auth/invalid-email':'รูปแบบชื่อผู้ใช้ไม่ถูกต้อง','auth/too-many-requests':'ลองผิดหลายครั้งเกินไป รอสักครู่แล้วลองใหม่','auth/network-request-failed':'เชื่อมต่ออินเทอร์เน็ตไม่ได้','auth/user-disabled':'บัญชีนี้ถูกปิดใช้งาน ติดต่อแอดมิน'};
