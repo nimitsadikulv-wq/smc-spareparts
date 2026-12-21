@@ -257,7 +257,7 @@ body.locked header,body.locked main{display:none}
 <script src="../vendor/firebase-app-compat.js"></script>
 <script src="../vendor/firebase-auth-compat.js"></script>
 <script src="../vendor/firebase-firestore-compat.js"></script>
-<script src="config.js?v=1797843326"></script>
+<script src="config.js?v=1797846007"></script>
 <script>
 window.__startApp=function(RAW){
 
@@ -673,28 +673,28 @@ async function exportXlsx(){
 
   /* --- สรุปอะไหล่รวม --- */
   const S=wb.addWorksheet('สรุปอะไหล่รวม',{properties:{tabColor:{argb:'FF1F4E78'}}});
-  const rows=merged(), tot=rows.reduce((s,x)=>s+x.val,0), stk=rows.filter(x=>x.stock.startsWith('สำรอง'));
+  const psA=activeP(), rows=merged(), tot=rows.reduce((s,x)=>s+x.val,0), stk=rows.filter(x=>x.stock.startsWith('สำรอง'));
   title(S,'สรุปอะไหล่รวมทุกเครื่อง — SMC','อะไหล่ที่ชื่อ + สเปกตรงกันรวมเป็น 1 บรรทัด (ไม่สนตัวพิมพ์เล็ก/ใหญ่ ช่องว่าง ขีด จุด) • เรียงตามประเภทอะไหล่ • Export '+stamp);
   const act=ms.filter(m=>!isOff(m));
-  const kp=[['เครื่องในทะเบียน (ใช้งาน/ไม่ใช้งาน/ชำรุด)',act.length],['เครื่องกลุ่ม AA / A',act.filter(m=>HI(m.g)).length],['รายการอะไหล่ (แถว)',ps0.length],['ชนิดอะไหล่หลังรวม',rows.length],['มูลค่าใช้ต่อปีรวม (บาท)',Math.round(tot)],['ชนิดที่ควรสำรองในคลัง',stk.length],['มูลค่าส่วนที่ควรสำรอง (บาท/ปี)',Math.round(stk.reduce((s,x)=>s+x.val,0))]];
+  const kp=[['เครื่องในทะเบียน (ใช้งาน/ไม่ใช้งาน/ชำรุด)',act.length],['เครื่องกลุ่ม AA / A',act.filter(m=>HI(m.g)).length],['รายการอะไหล่ (แถว)',psA.length],['ชนิดอะไหล่หลังรวม',rows.length],['มูลค่าใช้ต่อปีรวม (บาท)',Math.round(tot)],['ชนิดที่ควรสำรองในคลัง',stk.length],['มูลค่าส่วนที่ควรสำรอง (บาท/ปี)',Math.round(stk.reduce((s,x)=>s+x.val,0))]];
   kp.forEach(([t,v],j)=>{const c=2*j+1;S.mergeCells(4,c,4,c+1);S.mergeCells(5,c,5,c+1);const a=S.getCell(4,c);a.value=t;a.font=font(9,true,'FFFFFF');a.fill=fill(HDR);a.alignment=CEN;const b=S.getCell(5,c);b.value=v;b.numFmt='#,##0';b.font=font(16,true,HDR);b.fill=fill('DDEBF7');b.alignment=CEN;for(const cc of[c,c+1]){S.getCell(4,cc).border=BOX;S.getCell(5,cc).border=BOX}});
   S.getRow(4).height=30;S.getRow(5).height=30;
   // by category
-  const cats=[...O['ประเภทอะไหล่'],''];const byC=cats.map(c=>{const pr=ps0.filter(p=>pkey(p)&&(p.cat||'')===c);return [c||'ยังไม่ระบุประเภท',rows.filter(x=>(x.cat||'')===c).length,pr.length,pr.reduce((s,p)=>s+val(p),0)]}).filter(x=>x[2]||cats.indexOf(x[0])>=0);
+  const cats=[...O['ประเภทอะไหล่'],''];const byC=cats.map(c=>{const pr=psA.filter(p=>pkey(p)&&(p.cat||'')===c);return [c||'ยังไม่ระบุประเภท',rows.filter(x=>(x.cat||'')===c).length,pr.length,pr.reduce((s,p)=>s+val(p),0)]}).filter(x=>x[2]||cats.indexOf(x[0])>=0);
   S.getCell('A7').value='แยกตามประเภทอะไหล่';S.getCell('A7').font=font(11,true,HDR);
   ['ประเภทอะไหล่','','ชนิด','รายการ','มูลค่า/ปี','%'].forEach((h,j)=>{const x=S.getCell(8,j+1);x.value=h||null;x.font=font(9,true,'FFFFFF');x.fill=fill(HDR);x.alignment=CEN;x.border=BOX});S.mergeCells(8,1,8,2);
   let rr=9;for(const [c,n,k,v] of byC){S.mergeCells(rr,1,rr,2);[c,null,n,k,Math.round(v),tot?v/tot:0].forEach((x,j)=>{const z=S.getCell(rr,j+1);if(j!==1)z.value=x;z.border=BOX;z.font=font(9)});S.getCell(rr,5).numFmt='#,##0;-#,##0;"-"';S.getCell(rr,6).numFmt='0.0%;-0.0%;"-"';rr++}
-  S.mergeCells(rr,1,rr,2);[['รวม'],[null],[rows.length],[ps0.length],[Math.round(tot)],[tot?1:0]].forEach(([x],j)=>{const z=S.getCell(rr,j+1);if(j!==1)z.value=x;z.border=BOX;z.font=font(9,true);z.fill=fill('DDEBF7')});S.getCell(rr,5).numFmt='#,##0';S.getCell(rr,6).numFmt='0.0%';
+  S.mergeCells(rr,1,rr,2);[['รวม'],[null],[rows.length],[psA.length],[Math.round(tot)],[tot?1:0]].forEach(([x],j)=>{const z=S.getCell(rr,j+1);if(j!==1)z.value=x;z.border=BOX;z.font=font(9,true);z.fill=fill('DDEBF7')});S.getCell(rr,5).numFmt='#,##0';S.getCell(rr,6).numFmt='0.0%';
   const catEnd=rr;
   // by group
   S.getCell('H7').value='แยกตามกลุ่มเครื่อง';S.getCell('H7').font=font(11,true,HDR);
   ['กลุ่ม','','เครื่อง','มีอะไหล่','รายการ','มูลค่า/ปี'].forEach((h,j)=>{const x=S.getCell(8,8+j);x.value=h||null;x.font=font(9,true,'FFFFFF');x.fill=fill(HDR);x.alignment=CEN;x.border=BOX});S.mergeCells(8,8,8,9);
-  rr=9;for(const g of[...O['กลุ่ม'],'-']){const mg=act.filter(m=>g==='-'?!O['กลุ่ม'].includes(m.g):m.g===g);const pr=ps0.filter(p=>pkey(p)&&mg.some(m=>m.id===p.mid));
+  rr=9;for(const g of[...O['กลุ่ม'],'-']){const mg=act.filter(m=>g==='-'?!O['กลุ่ม'].includes(m.g):m.g===g);const pr=psA.filter(p=>pkey(p)&&mg.some(m=>m.id===p.mid));
     S.mergeCells(rr,8,rr,9);[g==='-'?'ยังไม่ระบุกลุ่ม':'กลุ่ม '+g,null,mg.length,mg.filter(m=>partsOf(m.id).length).length,pr.length,Math.round(pr.reduce((s,p)=>s+val(p),0))].forEach((x,j)=>{const z=S.getCell(rr,8+j);if(j!==1)z.value=x;z.border=BOX;z.font=font(9)});S.getCell(rr,13).numFmt='#,##0;-#,##0;"-"';if(HI(g))gfill(S.getCell(rr,8),g);rr++}
   // by area
   rr+=1;S.getCell(rr,8).value='แยกตามตำแหน่ง';S.getCell(rr,8).font=font(11,true,HDR);rr++;
   ['ตำแหน่ง','','เครื่อง','มีอะไหล่','รายการ','มูลค่า/ปี'].forEach((h,j)=>{const x=S.getCell(rr,8+j);x.value=h||null;x.font=font(9,true,'FFFFFF');x.fill=fill(HDR);x.alignment=CEN;x.border=BOX});S.mergeCells(rr,8,rr,9);rr++;
-  for(const a of[...new Set(act.map(m=>m.a))]){const mg=act.filter(m=>m.a===a);const pr=ps0.filter(p=>pkey(p)&&mg.some(m=>m.id===p.mid));
+  for(const a of[...new Set(act.map(m=>m.a))]){const mg=act.filter(m=>m.a===a);const pr=psA.filter(p=>pkey(p)&&mg.some(m=>m.id===p.mid));
     S.mergeCells(rr,8,rr,9);[a,null,mg.length,mg.filter(m=>partsOf(m.id).length).length,pr.length,Math.round(pr.reduce((s,p)=>s+val(p),0))].forEach((x,j)=>{const z=S.getCell(rr,8+j);if(j!==1)z.value=x;z.border=BOX;z.font=font(9)});S.getCell(rr,13).numFmt='#,##0;-#,##0;"-"';rr++}
   // merged list
   const L0=Math.max(catEnd,rr)+3;
@@ -821,13 +821,17 @@ async function bkLoad(file){
   banner('กำลังกู้คืนข้อมูล… อย่าปิดหน้านี้');
   try{
     const ids=k=>/^[A-Za-z0-9_-]{1,40}$/.test(k);
-    for(const id of Object.keys(MD))if(!(id in d.machines))await db.doc('machines/'+id).delete();
+    /* run writes 25 at a time (one by one took ~2 min for 130 machines) */
+    const jobs=[];
+    for(const id of Object.keys(MD))if(!(id in d.machines))jobs.push(()=>db.doc('machines/'+id).delete());
     const pmIds=new Set(Object.values(P).map(p=>p.mid));
-    for(const id of pmIds)if(!(id in d.pm))await db.doc('pm/'+id).delete();
-    for(const [id,v] of Object.entries(d.machines))if(ids(id)&&v&&typeof v==='object')await db.doc('machines/'+id).set(v);
-    for(const [id,v] of Object.entries(d.pm))if(ids(id)&&v&&typeof v==='object'){const it={};for(const [k,r] of Object.entries(v.items||{}))if(r&&ids(k))it[k]={...r,id:k,mid:id};await db.doc('pm/'+id).set({items:it})}
+    for(const id of pmIds)if(!(id in d.pm))jobs.push(()=>db.doc('pm/'+id).delete());
+    for(const [id,v] of Object.entries(d.machines))if(ids(id)&&v&&typeof v==='object')jobs.push(()=>db.doc('machines/'+id).set(v));
+    for(const [id,v] of Object.entries(d.pm))if(ids(id)&&v&&typeof v==='object'){const it={};for(const [k,r] of Object.entries(v.items||{}))if(r&&ids(k))it[k]={...r,id:k,mid:id};jobs.push(()=>db.doc('pm/'+id).set({items:it}))}
     const F=window.__FB;if(F)for(const id of rNew){const r=fR[id];if(!ids(id)||!r||typeof r!=='object')continue;
-      await F.fs.doc('rp/'+id).set({mid:String(r.mid||''),date:String(r.date||''),what:String(r.what||''),parts:String(r.parts||''),ph:Array.isArray(r.ph)?r.ph.filter(ids):[],uid:String(r.uid||''),by:String(r.by||''),ts:F.Stamp(typeof r.ts==='number'?r.ts:Date.now())})}
+      jobs.push(()=>F.fs.doc('rp/'+id).set({mid:String(r.mid||''),date:String(r.date||''),what:String(r.what||''),parts:String(r.parts||''),ph:Array.isArray(r.ph)?r.ph.filter(ids):[],uid:String(r.uid||''),by:String(r.by||''),ts:F.Stamp(typeof r.ts==='number'?r.ts:Date.now())}))}
+    hold=true;
+    try{for(let i=0;i<jobs.length;i+=25){banner(`กำลังกู้คืนข้อมูล… ${Math.min(i+25,jobs.length)}/${jobs.length} อย่าปิดหน้านี้`);await Promise.all(jobs.slice(i,i+25).map(f=>f()))}}finally{hold=false;refresh()}
     banner('');toast('กู้คืนข้อมูลเรียบร้อย');
   }catch(e){banner('กู้คืนไม่ครบ ('+(e?.code||'error')+') — ลองกู้คืนอีกครั้งจากไฟล์เดิม')}
 }
@@ -979,7 +983,7 @@ function netState(){if(!navigator.onLine)banner('ไม่มีสัญญา�
 addEventListener('online',netState);addEventListener('offline',netState);
 
 function rpSubscribe(){const F=FBX();if(!F)return;
-  F.fs.collection('rp').onSnapshot({includeMetadataChanges:true},s=>{const o={};for(const d of s.docs)o[d.id]={...d.data(),id:d.id,_p:d.metadata.hasPendingWrites};RP=o;
+  F.fs.collection('rp').onSnapshot({includeMetadataChanges:true},s=>{const o={};for(const d of s.docs)o[d.id]={...d.data(),id:d.id,_p:d.metadata.hasPendingWrites};RP=o;if(hold)return;
     if(tab==='rep')repRows();else if(tab==='reg')regRows();else if(tab==='fill')rpCardRefresh()},
     e=>banner('อ่านประวัติการซ่อมไม่ได้ ('+e.code+')'));
   if(!navigator.onLine)netState()}
@@ -987,7 +991,8 @@ function rpSubscribe(){const F=FBX();if(!F)return;
 /* ---------- views ---------- */
 function setTab(t){tab=t;$('kpis').style.display=t==='reg'||t==='rep'?'none':'';for(const k of['reg','fill','rep','sum','chk']){$('t-'+k).setAttribute('aria-selected',k===t);$('v-'+k).hidden=k!==t}
   if(t==='sum')summary();if(t==='chk')chkView();if(t==='reg')reg();if(t==='rep')repView();snap()}
-function refresh(){kpis();list();
+let hold=false;
+function refresh(){if(hold)return;kpis();list();
   if(tab==='fill'){const a=document.activeElement, inForm=a&&a.closest&&(a.closest('#mform')||a.closest('.pform'));
     if(inForm){plist();const m=mById(sel);for(const f of MF){const e=$('m-'+f[0]);if(e&&e!==a&&e.value!==String(m[f[0]]??''))e.value=m[f[0]]??''}}
     else detail()}
