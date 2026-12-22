@@ -73,6 +73,7 @@ input,select,textarea{background:var(--card)}
 .gA.aa{background:#9f1d0a;color:#fff}
 .mi.off .nm{color:var(--mut);font-weight:500}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px clamp(14px,2vw,22px);margin-bottom:14px}
+.card.cool{border-left:4px solid #2e86c1}
 .mhead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .mhead h2{font-size:clamp(20px,2.4vw,26px);color:var(--navy)}
 .mhead .code{font-size:13px;font-weight:600;color:var(--pri);background:var(--pri-soft);border-radius:6px;padding:1px 8px}
@@ -257,7 +258,7 @@ body.locked header,body.locked main{display:none}
 <script src="../vendor/firebase-app-compat.js"></script>
 <script src="../vendor/firebase-auth-compat.js"></script>
 <script src="../vendor/firebase-firestore-compat.js"></script>
-<script src="config.js?v=1797846007"></script>
+<script src="config.js?v=1797943688"></script>
 <script>
 window.__startApp=function(RAW){
 
@@ -285,6 +286,30 @@ const MF=[
  ['volt','ไฟฟ้า (V / เฟส)','list','ไฟฟ้า',2,'เลือก หรือพิมพ์เอง','เลือกจากรายการ หรือพิมพ์เองได้ถ้าไม่มีในรายการ'],
  ['note','หมายเหตุ','text',null,2]];
 const REQM=MF.filter(f=>f[4]===1).map(f=>f[0]);
+/* ระบบทำความเย็น: ข้อมูลเพิ่มเฉพาะเครื่องประเภททำความเย็น  kind: room=ห้องเย็น air=ปรับอากาศ plant=Chiller/คอมเพรสเซอร์ */
+const coolKind=t=>{t=String(t||'');return /ห้องเย็น|Blast|Cold ?storage/i.test(t)?'room':/Air ?cool|แอร์|ปรับอากาศ|AHU/i.test(t)?'air':/Chiller|คอมเพรสเซอร์เครื่องเย็น/i.test(t)?'plant':''};
+O['สารทำความเย็น']=O['สารทำความเย็น']||['R22','R404A','R507A','R134a','R410A','R32','R448A','R449A','R717 (แอมโมเนีย)','R290 (โพรเพน)'];
+O['ชนิดคอมเพรสเซอร์']=O['ชนิดคอมเพรสเซอร์']||['Scroll','Semi-hermetic (ลูกสูบ)','Hermetic (ลูกสูบ)','Screw','Rotary'];
+O['การระบายความร้อน']=O['การระบายความร้อน']||['ระบายด้วยอากาศ','ระบายด้วยน้ำ (Cooling tower)'];
+O['วิธีละลายน้ำแข็ง']=O['วิธีละลายน้ำแข็ง']||['ฮีตเตอร์ไฟฟ้า','Hot gas','ฉีดน้ำ','หยุดเครื่อง (Off-cycle)'];
+O['บันทึกอุณหภูมิ']=O['บันทึกอุณหภูมิ']||['มี Data logger / บันทึกอัตโนมัติ','มีแค่ตัวควบคุมแสดงผล','ไม่มี'];
+O['แผ่นกรองอากาศ']=O['แผ่นกรองอากาศ']||['G4','F7','G4 + F7','HEPA','ไม่มี'];
+const CF=[
+ ['c_temp','อุณหภูมิที่ตั้ง (°C)','snum',null,1,'เช่น -18','ค่าที่ตั้งไว้ตามการออกแบบ ไม่ใช่บันทึกรายวัน • ห้อง Chill 0–4 • Frozen ≤ -18 • Blast -35 • ห้องผลิต 12–18 • Chiller = อุณหภูมิน้ำเย็นออก','room air plant'],
+ ['c_range','ช่วงที่ยอมรับ (°C)','text',null,2,'เช่น -20 ถึง -15',null,'room air plant'],
+ ['c_ref','สารทำความเย็น','list','สารทำความเย็น',1,'เลือก หรือพิมพ์เอง','ดูที่ป้ายเครื่อง/Condensing unit • R22 เลิกผลิตแล้ว หาซื้อยากและแพง ควรวางแผนเปลี่ยน','room air plant'],
+ ['c_cap','ขนาดทำความเย็น','text',null,1,'เช่น 60,000 BTU/h • 10 TR • 35 kW',null,'room air plant'],
+ ['c_comp','คอมเพรสเซอร์ ยี่ห้อ / รุ่น','text',null,2,'เช่น Copeland ZB45KQE',null,'room air plant'],
+ ['c_ctype','ชนิดคอมเพรสเซอร์','list','ชนิดคอมเพรสเซอร์',2,'เลือก หรือพิมพ์เอง',null,'room air plant'],
+ ['c_evap','จำนวนชุดคอยล์เย็น','num',null,2,'ชุด',null,'room air'],
+ ['c_cond','การระบายความร้อน','sel','การระบายความร้อน',2,null,null,'room air plant'],
+ ['c_defrost','วิธีละลายน้ำแข็ง','list','วิธีละลายน้ำแข็ง',2,'เลือก หรือพิมพ์เอง',null,'room'],
+ ['c_log','ตัวควบคุม / บันทึกอุณหภูมิ','sel','บันทึกอุณหภูมิ',2,null,'ใช้ตอบ Audit ด้าน Cold chain','room air'],
+ ['c_filter','แผ่นกรองอากาศ','list','แผ่นกรองอากาศ',2,'เลือก หรือพิมพ์เอง',null,'air'],
+ ['c_feed','จ่ายความเย็นให้','text',null,2,'เช่น ห้องเย็น No.11, No.12','ห้อง/เครื่องที่ได้รับผลกระทบเมื่อตัวนี้เสีย','plant']];
+const cfOf=m=>{const k=coolKind(m.t);return k?CF.filter(f=>f[7].split(' ').includes(k)):[]};
+const reqOf=m=>[...REQM,...cfOf(m).filter(f=>f[4]===1).map(f=>f[0])];
+const ALLF=[...MF,...CF];
 const PF=[
  ['cat','ประเภทอะไหล่','sel','ประเภทอะไหล่',1],
  ['name','ชื่ออะไหล่','list','names',1,'เช่น ลูกปืนมอเตอร์','ใช้ชื่อเดียวกันทุกเครื่อง เพื่อให้รวมยอดได้'],
@@ -323,7 +348,7 @@ const GR=g=>({AA:0,A:1,B:2,C:3}[g]??4);
 const msort=arr=>sortBy==='g'?[...arr].sort((a,b)=>GR(a.g)-GR(b.g)||a.id.localeCompare(b.id)):arr;
 const gLabel=g=>O['กลุ่ม'].includes(g)?'กลุ่ม '+g:'ยังไม่ระบุกลุ่ม';
 const gTag=(g,long)=>HI(g)?`<span class="gA${g==='AA'?' aa':''}">${long?'กลุ่ม ':''}${g}</span>`:'';
-const mDone=m=>REQM.every(k=>String(m[k]??'').trim()!=='');
+const mDone=m=>reqOf(m).every(k=>String(m[k]??'').trim()!=='');
 function pWarn(p,all,dc){
   const w=[];
   if(!p.cat)w.push('เลือกประเภท');
@@ -402,7 +427,7 @@ function list(){
     const n=partsOf(m.id).length, d=mDone(m);
     h+=`<button class="mi${isOff(m)?' off':''}" data-id="${esc(m.id)}" aria-current="${m.id===sel}">
       <span class="id">${esc(m.id)}</span><span class="nm">${esc(m.n)}</span>
-      <span class="st">${gTag(m.g)}<span title="${d?'ข้อมูลเครื่องครบ':'ข้อมูลเครื่องยังไม่ครบ'}"><span class="dot ${d?'ok':REQM.some(k=>m[k])?'half':''}"></span></span><span>${n?n+' ชิ้น':''}</span></span>
+      <span class="st">${gTag(m.g)}<span title="${d?'ข้อมูลเครื่องครบ':'ข้อมูลเครื่องยังไม่ครบ'}"><span class="dot ${d?'ok':reqOf(m).some(k=>m[k])?'half':''}"></span></span><span>${n?n+' ชิ้น':''}</span></span>
       <span class="sub">${esc(isOff(m)?m.st:(sortBy==='g'?m.a+' • '+(m.t||''):(m.t||'')))}</span></button>`;
   }
   $('list').innerHTML=h||'<div class="empty">ไม่พบเครื่อง</div>';
@@ -420,7 +445,7 @@ function fieldHtml(f,v,pre,tch){
   let inp;
   if(type==='sel')inp=`<select id="${id}" data-k="${k}">${opts(src,v)}</select>`;
   else if(type==='list')inp=`<input id="${id}" data-k="${k}" list="dl-${pre}${k}" value="${esc(v)}" autocomplete="off"${src!=='names'&&src!=='specs'?' data-pick="1"':''}${P_}><datalist id="dl-${pre}${k}"></datalist>`;
-  else inp=`<input id="${id}" data-k="${k}" ${type==='num'?'type="number" inputmode="decimal" min="0" step="any"':''} value="${esc(v)}"${P_}>`;
+  else inp=`<input id="${id}" data-k="${k}" ${type==='num'?'type="number" inputmode="decimal" min="0" step="any"':type==='snum'?'type="number" step="any"':''} value="${esc(v)}"${P_}>`;
   const miss=req===1&&tch&&tch.includes(k)&&String(v??'').trim()==='';
   return `<div class="f ${cls}${miss?' miss':''}${k==='note'?' wide':''}"><label for="${id}">${esc(lab)}${req===1?' <i aria-label="จำเป็น">*</i>':''}${tip?` <button type="button" class="tip" data-tip="${esc(tip)}" title="${esc(tip)}" aria-label="คำอธิบาย">ⓘ</button>`:''}</label>${inp}</div>`;
 }
@@ -448,6 +473,7 @@ function detail(){
    <div class="grid" id="mform">${MF.map(f=>fieldHtml(f,m[f[0]]??'','m-',mTch)).join('')}</div>
    <p class="legend2"><span><span class="sw"></span>จำเป็น 8 ช่อง</span><span><span class="sw o"></span>ช่องเสริม</span><span>บันทึกอัตโนมัติทันทีที่พิมพ์หรือเลือก</span></p>
   </div>
+  <div id="ccard" data-k="${coolKind(m.t)}">${coolCard(m)}</div>
   <div class="card">
    <div class="sec"><h3><span class="step">2</span>อะไหล่ของเครื่องนี้ <span style="color:var(--mut);font-weight:500;font-size:15px">${ps.length} รายการ • ${fmt(tot)} บาท/ปี</span></h3>
     <div class="row" style="margin:0"><button class="btn" id="copyp">คัดลอกจากเครื่องอื่น</button><button class="btn pri" id="addp">+ เพิ่มอะไหล่</button></div></div>
@@ -455,10 +481,26 @@ function detail(){
    <div id="plist"></div><div id="pform"></div>
   </div>
   ${rpCard(m)}`;
-  for(const f of MF)if(f[2]==='list'){const d=$('dl-m-'+f[0]);if(d)d.innerHTML=(O[f[3]]||[]).map(v=>`<option value="${esc(v)}">`).join('')}
+  for(const f of ALLF)if(f[2]==='list'){const d=$('dl-m-'+f[0]);if(d)d.innerHTML=(O[f[3]]||[]).map(v=>`<option value="${esc(v)}">`).join('')}
   plist(); if(draft&&draft.mid===m.id)pform();
   const ms=$('msaved'); if(m.at){whoName(m.by).then(n=>{ms.textContent='แก้ล่าสุด '+new Date(m.at).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})+(n?' โดย '+n:'')})}
 }
+function coolCard(m){
+  const fs=cfOf(m); if(!fs.length)return '';
+  const k=coolKind(m.t), nR=fs.filter(f=>f[4]===1).length;
+  return `<div class="card cool">
+   <div class="sec"><h3><span class="step">1b</span>ข้อมูลระบบทำความเย็น <span class="who" style="font-weight:500">${{room:'ห้องเย็น',air:'ระบบปรับอากาศ',plant:'Chiller / คอมเพรสเซอร์'}[k]}</span></h3></div>
+   <div class="grid" id="cform">${fs.map(f=>fieldHtml(f,m[f[0]]??'','m-',mTch)).join('')}</div>
+   <div id="cwarn">${coolWarn(m)}</div>
+   <p class="legend2"><span><span class="sw"></span>จำเป็น ${nR} ช่อง</span><span><span class="sw o"></span>ช่องเสริม</span><span>อุณหภูมิ = ค่าที่ตั้งตามการออกแบบ ไม่ใช่บันทึกรายวัน</span></p>
+  </div>`;
+}
+function coolWarn(m){const w=[];
+  if(/^R-?22\b/i.test(String(m.c_ref||'').trim()))w.push('ใช้สาร R22 ซึ่งเลิกผลิตแล้ว หาซื้อยากและแพง ควรวางแผนเปลี่ยนเครื่องหรือเปลี่ยนสาร');
+  return w.map(x=>`<p class="warn">⚠ ${esc(x)}</p>`).join('')+(coolKind(m.t)!=='plant'?'<p class="who">ข้อควรระวังด้านอาหาร: ตรวจไม่ให้น้ำจากคอยล์เย็น/ถาดน้ำทิ้งหยดลงสินค้าหรือบรรจุภัณฑ์</p>':'');
+}
+function coolSync(){const m=mById(sel),c=$('ccard');if(!m||!c)return;const k=coolKind(m.t);if(c.dataset.k===k)return;c.dataset.k=k;c.innerHTML=coolCard(m);
+  for(const f of CF)if(f[2]==='list'){const d=$('dl-m-'+f[0]);if(d)d.innerHTML=(O[f[3]]||[]).map(v=>`<option value="${esc(v)}">`).join('')}}
 function plist(){
   const ps=partsOf(sel);
   $('plist').innerHTML=ps.length?`<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>ประเภท / ชื่อ</th><th>สเปก</th><th>จำนวน</th><th>รอบ (ด.)</th><th>ราคา</th><th>บาท/ปี</th><th>อาหาร / เกรด</th><th></th></tr></thead><tbody>${ps.map((p,i)=>{const w=pWarn(p);return `<tr class="${p.contact==='สัมผัสโดยตรง'?'food':''}"><td>${i+1}</td><td><b>${esc(p.name)}</b><br><span class="who">${esc(p.cat||'-')}</span></td><td>${esc(p.spec||'-')}</td><td class="n">${fmt(p.qty,2)} ${esc(p.unit||'')}</td><td class="n">${esc(p.cycle||'-')}</td><td class="n">${fmt(p.price,2)}</td><td class="n">${fmt(val(p))}</td><td>${esc(p.contact||'-')}<br><span class="who">${esc(p.grade||'')}</span>${w.length?`<div class="warn">⚠ ${esc(w.join(' • '))}</div>`:''}</td><td class="act"><button data-e="${esc(p.id)}">แก้ไข</button><button class="del" data-d="${esc(p.id)}" aria-label="ลบ ${esc(p.name)}" title="ลบ"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 3.5h5M3.5 6h13M5.5 6l.8 10a1.5 1.5 0 0 0 1.5 1.4h4.4a1.5 1.5 0 0 0 1.5-1.4l.8-10M8.5 9v5.5M11.5 9v5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่มีอะไหล่ กด "+ เพิ่มอะไหล่"</div>';
@@ -532,7 +574,7 @@ async function copyParts(){
 const mTimers={},mPatch={};
 function mChange(k,v){
   const m=mById(sel); const cur={...(MD[sel]||{})};
-  cur[k]=k==='year'||(k==='hp'&&cur.added)?(v===''?'':+v):v; cur.at=Date.now(); cur.by=me||'';
+  const nf=ALLF.find(f=>f[0]===k);cur[k]=k==='year'||(k==='hp'&&cur.added)||(nf&&nf[2]==='snum')||(nf&&nf[2]==='num'&&k.startsWith('c_'))?(v===''?'':+v):v; cur.at=Date.now(); cur.by=me||'';
   MD[sel]=cur; $('msaved').textContent='กำลังบันทึก…';
   const id=sel; clearTimeout(mTimers[id]); (mPatch[id]||(mPatch[id]={}))[k]=cur[k];mPatch[id].at=cur.at;mPatch[id].by=cur.by;
   mTimers[id]=setTimeout(async()=>{const pt=mPatch[id];delete mPatch[id];await write('machines/'+id,pt);kpis();list();},500);
@@ -618,7 +660,7 @@ async function exportXlsx(){
   R.getColumn(1).width=4;R.getColumn(2).width=34;R.getColumn(3).width=90;
   const rl=[['ข้อมูลเครื่องจักรและอะไหล่ — SMC',16,true,HDR],['Export จากหน้าเว็บเมื่อ '+stamp+' • ไฟล์นี้ใช้สำหรับเปิดดูและนำเสนอ (ตัวเลขเป็นค่า ณ เวลา Export) • แก้ไขข้อมูลที่หน้าเว็บเท่านั้น',9,false,'595959'],[''],
     ['ชีตในไฟล์',12,true,HDR],['1) ข้อมูลเครื่องจักร — เครื่องทุกเครื่อง เรียงกลุ่ม AA → A → B → C พร้อมข้อมูลเครื่อง จำนวนอะไหล่ และมูลค่าใช้ต่อปี'],
-    ['2) รายการอะไหล่ — แบ่งบล็อกต่อเครื่อง (แถวสีฟ้า = เครื่อง) กดปุ่ม 1 / 2 มุมซ้ายบนเพื่อยุบ/ขยายดูอะไหล่'],['3) สรุปอะไหล่รวม — อะไหล่ชื่อ+สเปกเดียวกันจากทุกเครื่องรวมเป็นบรรทัดเดียว พร้อมคำแนะนำการสำรอง'],['4) ประวัติการซ่อม — บันทึกการซ่อมของช่าง เรียงล่าสุดก่อน (รูปภาพดูที่หน้าเว็บ)'],['5) จุดตรวจ — รายการที่ยังต้องแก้ที่หน้าเว็บ'],[''],
+    ['2) ระบบทำความเย็น — ห้องเย็น / Air cool / แอร์ / AHU / Chiller / คอมเพรสเซอร์: อุณหภูมิที่ตั้ง สารทำความเย็น ขนาด และข้อมูลระบบ (ช่องสีเทา = ไม่ใช้กับประเภทนี้)'],['3) รายการอะไหล่ — แบ่งบล็อกต่อเครื่อง (แถวสีฟ้า = เครื่อง) กดปุ่ม 1 / 2 มุมซ้ายบนเพื่อยุบ/ขยายดูอะไหล่'],['4) สรุปอะไหล่รวม — อะไหล่ชื่อ+สเปกเดียวกันจากทุกเครื่องรวมเป็นบรรทัดเดียว พร้อมคำแนะนำการสำรอง'],['5) ประวัติการซ่อม — บันทึกการซ่อมของช่าง เรียงล่าสุดก่อน (รูปภาพดูที่หน้าเว็บ)'],['6) จุดตรวจ — รายการที่ยังต้องแก้ที่หน้าเว็บ'],[''],
     ['สีในไฟล์',12,true,HDR],['YEL|ช่องจำเป็นของข้อมูลเครื่อง'],['GRN|ช่องเสริม'],['BLU|แถวหัวเครื่องจักรในชีตรายการอะไหล่'],['ORG|อะไหล่ที่สัมผัสอาหารโดยตรง'],['RED|เครื่องกลุ่ม A (แดงเข้ม = AA)']];
   rl.forEach((r,i)=>{const row=i+1;let [t,sz=10,b=false,c='000000']=r;
     if(/^(YEL|GRN|BLU|ORG|RED)\|/.test(t)){const k=t.slice(0,3);R.getCell(row,2).fill=fill({YEL,GRN,BLU,ORG,RED:'FF7C80'}[k]);R.getCell(row,2).border=BOX;R.getCell(row,3).value=t.slice(4);R.getCell(row,3).font=font(10);return}
@@ -643,6 +685,27 @@ async function exportXlsx(){
     if(isOff(m))for(let j=1;j<=vals.length;j++)M.getCell(r,j).font=font(9,false,'808080',true)});
   M.autoFilter={from:{row:5,column:1},to:{row:5+ms.length,column:mcols.length}};
   M.__fx=2;M.__fy=5;page(M,'5:5');
+
+  /* --- ระบบทำความเย็น --- */
+  const CW=wb.addWorksheet('ระบบทำความเย็น',{properties:{tabColor:{argb:'FF2E86C1'}}});
+  const cms=ms.filter(m=>coolKind(m.t)), KN={room:'ห้องเย็น',air:'ปรับอากาศ',plant:'Chiller / คอมเพรสเซอร์'};
+  title(CW,'ระบบทำความเย็น SMC',`${cms.length} เครื่อง • อุณหภูมิ = ค่าที่ตั้งตามการออกแบบ (ไม่ใช่บันทึกรายวัน) • Export ${stamp}`);
+  const cReq=CF.filter(f=>f[4]===1), cOpt=CF.filter(f=>f[4]===2);
+  bands(CW,4,[['เครื่อง',1,6,BLU],['ช่องจำเป็น',7,6+cReq.length,'FFE699'],['ช่องเสริม',7+cReq.length,6+CF.length,'C6E0B4'],['ข้อสังเกต',7+CF.length,7+CF.length,GRY]]);
+  head(CW,5,[['รหัสเครื่อง',8,'595959'],['ชื่อเครื่องจักร',26,'595959'],['กลุ่ม',7,'595959'],['ตำแหน่ง (พื้นที่)',18,'595959'],['ระบบ',13,'595959'],['สถานะเครื่อง',12,'595959'],
+    ...cReq.map(f=>[f[1],f[0]==='c_cap'?18:13,HDR]),...cOpt.map(f=>[f[1],f[0]==='c_feed'||f[0]==='c_comp'?20:14,'548235']),['ข้อสังเกต',34,'595959']]);
+  cms.forEach((m,i)=>{const r=6+i, app=new Set(cfOf(m).map(f=>f[0]));
+    const note=/^R-?22\b/i.test(String(m.c_ref||'').trim())?'ใช้ R22 (เลิกผลิตแล้ว) ควรวางแผนเปลี่ยน':'';
+    const vals=[m.id,m.n,m.g,m.a,KN[coolKind(m.t)],m.st||'',...[...cReq,...cOpt].map(f=>app.has(f[0])?(m[f[0]]??''):'—'),note];
+    vals.forEach((x,j)=>{const c=CW.getCell(r,j+1);c.value=x===''?null:x;c.border=BOX;c.font=font(j<2?10:9,j<2);c.alignment={vertical:'middle',wrapText:true,horizontal:j===0||j===2||(j>=6&&j<6+CF.length&&x==='—')?'center':undefined};
+      const f=j>=6&&j<6+CF.length?[...cReq,...cOpt][j-6]:null;
+      if(f){if(x==='—'){c.fill=fill(GRY);c.font=font(9,false,'A6A6A6')}else c.fill=fill(f[4]===1?YEL:GRN)}else if(j<4)c.fill=fill('F7F7F7')});
+    gfill(CW.getCell(r,3),m.g);
+    if(note){const c=CW.getCell(r,vals.length);c.font=font(9,true,'9C0006');c.fill=fill('FFC7CE')}
+    if(isOff(m))for(let j=1;j<=vals.length;j++)CW.getCell(r,j).font=font(9,false,'808080',true)});
+  if(!cms.length){CW.getCell('A6').value='ไม่มีเครื่องประเภททำความเย็น';CW.getCell('A6').font=font(10,false,'595959',true)}
+  else CW.autoFilter={from:{row:5,column:1},to:{row:5+cms.length,column:7+CF.length}};
+  CW.__fx=2;CW.__fy=5;page(CW,'5:5');
 
   /* --- รายการอะไหล่ (บล็อกต่อเครื่อง) --- */
   const I=wb.addWorksheet('รายการอะไหล่',{properties:{tabColor:{argb:'FFFFC000'},outlineProperties:{summaryBelow:false,summaryRight:false}}});
@@ -743,9 +806,9 @@ async function exportXlsx(){
 /* ---------- ทะเบียนเครื่องจักร ---------- */
 let R={q:'',g:'',a:'',st:''};
 const STC={'ใช้งาน':'var(--st-ok)','ไม่ใช้งาน':'var(--st-off)','ชำรุด/รอซ่อม':'var(--st-bad)','ชำรุด':'var(--st-bad)','รอซ่อม':'var(--st-bad)','ยกเลิกใช้งาน':'var(--st-off)','ย้ายไปบางพลี':'var(--st-off)'};
-function mIcon(m){const n=REQM.filter(k=>String(m[k]??'').trim()!=='').length;
-  const c=n===REQM.length?'full':n?'half':'none';
-  const t=n===REQM.length?'ข้อมูลเครื่องครบ':n?`ข้อมูลเครื่อง ${n}/${REQM.length}`:'ยังไม่มีข้อมูลเครื่อง';
+function mIcon(m){const RQ=m.id?reqOf(m):REQM,n=RQ.filter(k=>String(m[k]??'').trim()!=='').length;
+  const c=n===RQ.length?'full':n?'half':'none';
+  const t=n===RQ.length?'ข้อมูลเครื่องครบ':n?`ข้อมูลเครื่อง ${n}/${RQ.length}`:'ยังไม่มีข้อมูลเครื่อง';
   return `<span class="ic ${c}" title="${t}" aria-label="${t}"><svg viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/>${c==='full'?'<circle cx="8" cy="8" r="6.5" fill="currentColor"/><path d="M4.8 8.2l2.1 2.1 4.3-4.4" stroke="#fff" stroke-width="1.8" fill="none"/>':c==='half'?'<path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/>':''}</svg></span>`}
 function pIcon(m){const n=partsOf(m.id).length;const t=n?`มีอะไหล่ ${n} รายการ`:'ยังไม่มีข้อมูลอะไหล่';
   return `<span class="ic ${n?'pfull':'none'}" title="${t}" aria-label="${t}"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M10.6 1.6a3.6 3.6 0 0 0-3.9 4.8L1.9 11.2a1.4 1.4 0 0 0 2 2l4.8-4.8a3.6 3.6 0 0 0 4.8-3.9l-2 2-2.1-.5-.5-2.1z" fill="${n?'currentColor':'none'}" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>${n?`<b>${n}</b>`:''}</span>`}
@@ -993,8 +1056,8 @@ function setTab(t){tab=t;$('kpis').style.display=t==='reg'||t==='rep'?'none':'';
   if(t==='sum')summary();if(t==='chk')chkView();if(t==='reg')reg();if(t==='rep')repView();snap()}
 let hold=false;
 function refresh(){if(hold)return;kpis();list();
-  if(tab==='fill'){const a=document.activeElement, inForm=a&&a.closest&&(a.closest('#mform')||a.closest('.pform'));
-    if(inForm){plist();const m=mById(sel);for(const f of MF){const e=$('m-'+f[0]);if(e&&e!==a&&e.value!==String(m[f[0]]??''))e.value=m[f[0]]??''}}
+  if(tab==='fill'){const a=document.activeElement, inForm=a&&a.closest&&(a.closest('#mform')||a.closest('#cform')||a.closest('.pform'));
+    if(inForm){plist();const m=mById(sel);for(const f of ALLF){const e=$('m-'+f[0]);if(e&&e!==a&&e.value!==String(m[f[0]]??''))e.value=m[f[0]]??''}}
     else detail()}
   else if(tab==='sum')summary();else if(tab==='reg')reg();else if(tab==='rep')repView();else chkView();}
 function choose(id){sel=id;draft=null;mTch=[];list();detail();snap();if(innerWidth<860)$('detail').scrollIntoView({behavior:'smooth'})}
@@ -1017,16 +1080,18 @@ $('so').onchange=e=>{sortBy=e.target.value;list();snap()};
 for(const k of['reg','fill','rep','sum','chk'])$('t-'+k).onclick=()=>setTab(k);
 $('exp').onclick=exportXlsx;
 $('detail').addEventListener('input',e=>{const t=e.target;
-  if(t.closest('#mform')&&t.dataset.k&&t.tagName==='INPUT'){mChange(t.dataset.k,t.value)}
+  if(t.closest('#mform')&&t.dataset.k&&t.tagName==='INPUT'){mChange(t.dataset.k,t.value);if(t.dataset.k==='t')coolSync()}
+  if(t.closest('#cform')&&t.dataset.k&&t.tagName==='INPUT'){mChange(t.dataset.k,t.value);if(t.dataset.k==='c_ref')$('cwarn').innerHTML=coolWarn(mById(sel))}
   if(t.closest('#aform')&&t.dataset.k&&t.tagName==='INPUT'){if(t.dataset.k==='n'){if(!t.value.trim())return;$('mname').textContent=t.value}mChange(t.dataset.k,t.dataset.k==='n'?t.value.trim():t.value)}
   if(t.closest('.pform')&&t.dataset.k){draft[t.dataset.k]=t.value;if(t.dataset.k==='name')fillLists();pwarn();snap()}});
 $('detail').addEventListener('change',e=>{const t=e.target;
   if(t.closest('#aform')&&t.tagName==='SELECT'){mChange(t.dataset.k,t.value);list()}
   if(t.closest('#mform')&&t.tagName==='SELECT'){mChange(t.dataset.k,t.value);if(t.dataset.k==='st'||t.dataset.k==='g'){list();kpis();$('gbadge').innerHTML=gBadge(mById(sel))}}
+  if(t.closest('#cform')&&t.tagName==='SELECT'){mChange(t.dataset.k,t.value)}
   if(t.closest('.pform')&&t.tagName==='SELECT'){draft[t.dataset.k]=t.value;pwarn();snap()}});
 $('detail').addEventListener('focusout',e=>{const t=e.target,k=t.dataset?.k;if(!k)return;
   if(t.closest('#aform')){if(k==='n'&&!t.value.trim()){t.value=mById(sel)?.n||'';toast('ชื่อเครื่องว่างไม่ได้')}return}
-  if(t.closest('#mform')){if(!mTch.includes(k))mTch.push(k);const f=MF.find(x=>x[0]===k);t.closest('.f').classList.toggle('miss',f[4]===1&&String(t.value).trim()==='')}
+  if(t.closest('#mform')||t.closest('#cform')){if(!mTch.includes(k))mTch.push(k);const f=ALLF.find(x=>x[0]===k);t.closest('.f').classList.toggle('miss',f[4]===1&&String(t.value).trim()==='')}
   else if(t.closest('.pform')&&draft){const a=draft._tch||(draft._tch=[]);if(!a.includes(k)){a.push(k);pwarn();snap()}}});
 $('detail').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.classList.contains('tip')){toast(t.dataset.tip);return}
