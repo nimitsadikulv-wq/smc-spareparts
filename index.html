@@ -258,7 +258,7 @@ body.locked header,body.locked main{display:none}
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-auth-compat.js"></script>
 <script src="vendor/firebase-firestore-compat.js"></script>
-<script src="config.js?v=1797943688"></script>
+<script src="config.js?v=1798251537"></script>
 <script>
 window.__startApp=function(RAW){
 
@@ -282,7 +282,7 @@ const MF=[
  ['ccp','จุด CCP / OPRP','sel','จุด CCP / OPRP',1],
  ['manual','คู่มือ / Parts list','sel','คู่มือ / Parts list',1],
  ['serial','Serial No.','text',null,2],
- ['agent','ตัวแทน / ผู้ติดต่อซ่อม','text',null,2,'บริษัท + เบอร์โทร'],
+ ['agent','ตัวแทน / ผู้ติดต่อซ่อม','list','vendors',2,'บริษัท + เบอร์โทร','เลือกจากที่เคยกรอก หรือพิมพ์ใหม่'],
  ['volt','ไฟฟ้า (V / เฟส)','list','ไฟฟ้า',2,'เลือก หรือพิมพ์เอง','เลือกจากรายการ หรือพิมพ์เองได้ถ้าไม่มีในรายการ'],
  ['note','หมายเหตุ','text',null,2]];
 const REQM=MF.filter(f=>f[4]===1).map(f=>f[0]);
@@ -310,6 +310,11 @@ const CF=[
 const cfOf=m=>{const k=coolKind(m.t);return k?CF.filter(f=>f[7].split(' ').includes(k)):[]};
 const reqOf=m=>[...REQM,...cfOf(m).filter(f=>f[4]===1).map(f=>f[0])];
 const ALLF=[...MF,...CF];
+/* ผู้ขาย/ผู้ติดต่อที่เคยกรอก (ใช้ร่วมกันทั้งช่องของเครื่องและของอะไหล่) เรียงตามที่ใช้บ่อย */
+function vendorList(){const n=new Map(),add=v=>{v=String(v??'').trim();if(v)n.set(v,(n.get(v)||0)+1)};
+  for(const m of Object.values(MD))add(m&&m.agent);for(const p of Object.values(P))add(p&&p.vendor);
+  return [...n].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'th')).map(x=>x[0])}
+const listOf=src=>src==='vendors'?vendorList():(O[src]||[]);
 const PF=[
  ['cat','ประเภทอะไหล่','sel','ประเภทอะไหล่',1],
  ['name','ชื่ออะไหล่','list','names',1,'เช่น ลูกปืนมอเตอร์','ใช้ชื่อเดียวกันทุกเครื่อง เพื่อให้รวมยอดได้'],
@@ -318,7 +323,7 @@ const PF=[
  ['unit','หน่วย','list','หน่วย',1],
  ['cycle','รอบเปลี่ยน (เดือน)','num',null,1,'ว่าง = ไม่คิดการใช้ต่อปี'],
  ['price','ราคา/หน่วย (บาท)','num',null,1],
- ['vendor','ตัวแทน / ผู้จำหน่าย','text',null,2],
+ ['vendor','ตัวแทน / ผู้จำหน่าย','list','vendors',2,'เลือกที่เคยกรอก หรือพิมพ์ใหม่'],
  ['contact','การสัมผัสอาหาร','sel','การสัมผัสอาหาร',1],
  ['grade','มาตรฐานวัสดุ / เกรดอาหาร','list','มาตรฐานวัสดุ / เกรดอาหาร',1,'เลือก หรือพิมพ์เอง','พิมพ์เองได้ เช่น PTFE FDA'],
  ['sub','ระบบย่อย (ISO 14224)','sel','ระบบย่อย (ISO 14224)',2],
@@ -444,7 +449,7 @@ function fieldHtml(f,v,pre,tch){
   const P_=ph?` placeholder="${esc(ph)}"`:'';
   let inp;
   if(type==='sel')inp=`<select id="${id}" data-k="${k}">${opts(src,v)}</select>`;
-  else if(type==='list')inp=`<input id="${id}" data-k="${k}" list="dl-${pre}${k}" value="${esc(v)}" autocomplete="off"${src!=='names'&&src!=='specs'?' data-pick="1"':''}${P_}><datalist id="dl-${pre}${k}"></datalist>`;
+  else if(type==='list')inp=`<input id="${id}" data-k="${k}" list="dl-${pre}${k}" value="${esc(v)}" autocomplete="off"${src!=='names'&&src!=='specs'&&src!=='vendors'?' data-pick="1"':''}${P_}><datalist id="dl-${pre}${k}"></datalist>`;
   else inp=`<input id="${id}" data-k="${k}" ${type==='num'?'type="number" inputmode="decimal" min="0" step="any"':type==='snum'?'type="number" step="any"':''} value="${esc(v)}"${P_}>`;
   const miss=req===1&&tch&&tch.includes(k)&&String(v??'').trim()==='';
   return `<div class="f ${cls}${miss?' miss':''}${k==='note'?' wide':''}"><label for="${id}">${esc(lab)}${req===1?' <i aria-label="จำเป็น">*</i>':''}${tip?` <button type="button" class="tip" data-tip="${esc(tip)}" title="${esc(tip)}" aria-label="คำอธิบาย">ⓘ</button>`:''}</label>${inp}</div>`;
@@ -481,7 +486,7 @@ function detail(){
    <div id="plist"></div><div id="pform"></div>
   </div>
   ${rpCard(m)}`;
-  for(const f of ALLF)if(f[2]==='list'){const d=$('dl-m-'+f[0]);if(d)d.innerHTML=(O[f[3]]||[]).map(v=>`<option value="${esc(v)}">`).join('')}
+  for(const f of ALLF)if(f[2]==='list'){const d=$('dl-m-'+f[0]);if(d)d.innerHTML=listOf(f[3]).map(v=>`<option value="${esc(v)}">`).join('')}
   plist(); if(draft&&draft.mid===m.id)pform();
   const ms=$('msaved'); if(m.at){whoName(m.by).then(n=>{ms.textContent='แก้ล่าสุด '+new Date(m.at).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})+(n?' โดย '+n:'')})}
 }
@@ -520,7 +525,7 @@ function fillLists(){
   const nm=NZ(draft?.name);
   const specs=[...new Set(ps.filter(p=>!nm||NZ(p.name)===nm).map(p=>(p.spec||'').trim()).filter(Boolean))].sort();
   const put=(id,arr)=>{const d=$(id);if(d)d.innerHTML=arr.map(v=>`<option value="${esc(v)}">`).join('')};
-  put('dl-p-name',names);put('dl-p-spec',specs);put('dl-p-unit',O['หน่วย']);put('dl-p-grade',O['มาตรฐานวัสดุ / เกรดอาหาร']);
+  put('dl-p-name',names);put('dl-p-vendor',vendorList());put('dl-p-spec',specs);put('dl-p-unit',O['หน่วย']);put('dl-p-grade',O['มาตรฐานวัสดุ / เกรดอาหาร']);
 }
 const WK={'เลือกประเภท':['cat'],'ยังไม่ระบุสเปก':['spec'],'ใส่จำนวน':['qty'],'ยังไม่มีราคา':['price'],'เลือกการสัมผัสอาหาร/เกรด':['contact','grade'],'ใส่ชื่ออะไหล่':['name']};
 function pwarn(){
@@ -1065,6 +1070,7 @@ function snap(){hot?.snapshot(()=>({sel,tab,draft,fStat,fArea,q,fGrp,sortBy,R}))
 
 /* ---------- events ---------- */
 /* datalist shows only options matching the current text: on focus, park the value in the placeholder so the full list shows; restore it on leave if nothing new was chosen */
+document.addEventListener('focusin',e=>{const t=e.target;if(t.id==='m-agent'||t.id==='p-vendor'){const d=$('dl-'+t.id);if(d)d.innerHTML=vendorList().filter(v=>v!==t.value.trim()).map(v=>`<option value="${esc(v)}">`).join('')}},true);
 document.addEventListener('focusin',e=>{const t=e.target;if(!t.matches?.('input[data-pick]')||t.dataset.prev!=null)return;
   t.dataset.ph=t.placeholder;if(t.value){t.dataset.prev=t.value;t.placeholder=t.value;t.value=''}else t.dataset.prev='';t.dataset.typed=''},true);
 document.addEventListener('input',e=>{const t=e.target;if(t.matches?.('input[data-pick]'))t.dataset.typed='1'},true);
