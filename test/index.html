@@ -77,6 +77,8 @@ input,select,textarea{background:var(--card)}
 .rp-more{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:4px 0 10px}.rp-more>summary{cursor:pointer;font-weight:600;padding:4px 0}
 .rp-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rf-i{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;font-size:14px}.rf-i span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rf-i button{border:0;background:none;font-size:18px;cursor:pointer;min-width:32px;min-height:32px}
+.pu-r{display:grid;grid-template-columns:1fr 84px auto 36px;gap:6px;align-items:center;margin-bottom:6px}.pu-r input{min-height:42px}.pu-r button{border:0;background:none;font-size:18px;cursor:pointer;min-height:36px}
+b.over{color:#9c0006}
 .rf-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .mhead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .mhead h2{font-size:clamp(20px,2.4vw,26px);color:var(--navy)}
@@ -262,7 +264,7 @@ body.locked header,body.locked main{display:none}
 <script src="../vendor/firebase-app-compat.js"></script>
 <script src="../vendor/firebase-auth-compat.js"></script>
 <script src="../vendor/firebase-firestore-compat.js"></script>
-<script src="config.js?v=1798252470"></script>
+<script src="config.js?v=1798254907"></script>
 <script>
 window.__startApp=function(RAW){
 
@@ -609,13 +611,18 @@ function merged(){
     r.mnames=[...r.ms].map(id=>{const m=MM.get(id);return m?m.id+' '+m.n:id});}
   return rows;
 }
+/* อะไหล่ที่ใช้จริงจากประวัติซ่อม 12 เดือนล่าสุด: key = ชื่อ+สเปก (แบบเดียวกับการรวมอะไหล่) */
+function actualUse(){const d=new Date();d.setFullYear(d.getFullYear()-1);const from=d.toISOString().slice(0,10),o={};
+  for(const r of Object.values(typeof RP==='object'?RP:{})){if((r.date||'')<from||!Array.isArray(r.pu))continue;
+    for(const u of r.pu){const p=u.pid&&P[u.pid]?P[u.pid]:u;const k=pkey({name:p.name,spec:p.spec});if(k)o[k]=(o[k]||0)+(+u.qty||0)}}
+  return o}
 function summary(){
-  const rows=merged(); const tot=rows.reduce((s,r)=>s+r.val,0);
+  const rows=merged(); const tot=rows.reduce((s,r)=>s+r.val,0), AU=actualUse();
   $('v-sum').innerHTML=`<div class="card"><div class="sec"><h3>อะไหล่รวมทุกเครื่อง · ${rows.length} ชนิด · ${fmt(tot)} บาท/ปี</h3><input id="sq" type="search" placeholder="ค้นหาอะไหล่" style="min-height:42px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px"></div>
   <p class="who" style="margin-top:0">ชื่อ + สเปก ตรงกันจะรวมเป็นบรรทัดเดียว โดยไม่สนตัวพิมพ์เล็ก/ใหญ่ ช่องว่าง ขีด จุด (เช่น 6205-2RS = 6205 2rs)</p>
-  <div class="scroll"><table class="stack sum"><thead><tr><th>#</th><th>ประเภท</th><th>ชื่ออะไหล่</th><th>สเปก</th><th>เครื่อง</th><th>ติดตั้งรวม</th><th>ใช้/ปี</th><th>ราคาเฉลี่ย</th><th>บาท/ปี</th><th>การสัมผัส / เกรด</th><th>แนะนำการสำรอง</th></tr></thead><tbody id="sbody"></tbody></table></div></div>`;
+  <div class="scroll"><table class="stack sum"><thead><tr><th>#</th><th>ประเภท</th><th>ชื่ออะไหล่</th><th>สเปก</th><th>เครื่อง</th><th>ติดตั้งรวม</th><th>ใช้/ปี</th><th title="ยอดจากประวัติซ่อม 12 เดือนล่าสุด">ใช้จริง 12 ด.</th><th>ราคาเฉลี่ย</th><th>บาท/ปี</th><th>การสัมผัส / เกรด</th><th>แนะนำการสำรอง</th></tr></thead><tbody id="sbody"></tbody></table></div></div>`;
   const draw=()=>{const s=($('sq').value||'').toLowerCase();
-    $('sbody').innerHTML=rows.filter(r=>!s||(r.name+' '+r.spec+' '+r.cat).toLowerCase().includes(s)).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.cat||'-')}</td><td><b>${esc(r.name)}</b>${r.dup?`<div class="warn">⚠ ${esc(r.dup)}</div>`:''}</td><td>${esc(r.spec)}</td><td title="${esc(r.mnames.join(', '))}">${r.ms.size} · <span class="who">${esc(r.mnames.slice(0,2).join(', '))}${r.ms.size>2?' …':''}</span></td><td class="n">${fmt(r.qty,2)} ${esc(r.unit||'')}</td><td class="n">${fmt(r.use,1)}</td><td class="n">${fmt(r.avg,2)}</td><td class="n"><b>${fmt(r.val)}</b></td><td>${r.fd===2?`<span class="tag fd">${r.food}</span>`:esc(r.food)}<br><span class="who">${esc(r.grade||'')}</span></td><td>${r.stock.startsWith('สำรอง')?`<span class="tag stk">${esc(r.stock)}</span>`:esc(r.stock)}</td></tr>`).join('')||'<tr><td colspan="11" class="empty">ยังไม่มีข้อมูลอะไหล่</td></tr>'};
+    $('sbody').innerHTML=rows.filter(r=>!s||(r.name+' '+r.spec+' '+r.cat).toLowerCase().includes(s)).map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.cat||'-')}</td><td><b>${esc(r.name)}</b>${r.dup?`<div class="warn">⚠ ${esc(r.dup)}</div>`:''}</td><td>${esc(r.spec)}</td><td title="${esc(r.mnames.join(', '))}">${r.ms.size} · <span class="who">${esc(r.mnames.slice(0,2).join(', '))}${r.ms.size>2?' …':''}</span></td><td class="n">${fmt(r.qty,2)} ${esc(r.unit||'')}</td><td class="n">${fmt(r.use,1)}</td><td class="n">${AU[r.k]?`<b class="${AU[r.k]>r.use&&r.use>0?'over':''}">${fmt(AU[r.k],2)}</b>`:'-'}</td><td class="n">${fmt(r.avg,2)}</td><td class="n"><b>${fmt(r.val)}</b></td><td>${r.fd===2?`<span class="tag fd">${r.food}</span>`:esc(r.food)}<br><span class="who">${esc(r.grade||'')}</span></td><td>${r.stock.startsWith('สำรอง')?`<span class="tag stk">${esc(r.stock)}</span>`:esc(r.stock)}</td></tr>`).join('')||'<tr><td colspan="12" class="empty">ยังไม่มีข้อมูลอะไหล่</td></tr>'};
   $('sq').oninput=draw;draw();
 }
 
@@ -772,12 +779,14 @@ async function exportXlsx(){
   // merged list
   const L0=Math.max(catEnd,rr)+3;
   S.getCell(L0-2,1).value='รายการอะไหล่รวม (อะไหล่ชนิดเดียวกันจากทุกเครื่องรวมเป็นบรรทัดเดียว)';S.getCell(L0-2,1).font=font(11,true,HDR);
-  const sh=[['ลำดับ',6],['ประเภทอะไหล่',20],['ชื่ออะไหล่',26],['สเปก / Part No. / ยี่ห้อ',24],['หน่วย',8],['มาตรฐานวัสดุ / เกรดอาหาร',22],['การสัมผัสอาหาร (สูงสุด)',13],['จำนวนเครื่อง',9],['ใช้กับเครื่อง',34],['ติดตั้งรวม',9],['ใช้ต่อปีรวม',9],['ราคาเฉลี่ย (บาท)',11],['มูลค่าต่อปีรวม (บาท)',13],['ใช้กับกลุ่ม AA/A',10],['แนะนำการสำรอง',26],['ตรวจชื่อซ้ำ',30]];
+  const sh=[['ลำดับ',6],['ประเภทอะไหล่',20],['ชื่ออะไหล่',26],['สเปก / Part No. / ยี่ห้อ',24],['หน่วย',8],['มาตรฐานวัสดุ / เกรดอาหาร',22],['การสัมผัสอาหาร (สูงสุด)',13],['จำนวนเครื่อง',9],['ใช้กับเครื่อง',34],['ติดตั้งรวม',9],['ใช้ต่อปีรวม',9],['ใช้จริง 12 เดือน (จากประวัติซ่อม)',11],['ราคาเฉลี่ย (บาท)',11],['มูลค่าต่อปีรวม (บาท)',13],['ใช้กับกลุ่ม AA/A',10],['แนะนำการสำรอง',26],['ตรวจชื่อซ้ำ',30]];
   head(S,L0-1,sh);
-  rows.forEach((x,i)=>{const rw=L0+i;[i+1,x.cat,x.name,x.spec,x.unit,x.grade,x.food,x.ms.size,x.mnames.join(', '),x.qty,Math.round(x.use*100)/100,Math.round(x.avg*100)/100,Math.round(x.val),x.A.size?x.A.size+' เครื่อง':'',x.stock,x.dup].forEach((v,j)=>{const c=S.getCell(rw,j+1);c.value=v===''||v==null?null:v;c.border=BOX;c.font=font(9);c.alignment={vertical:'middle',wrapText:[2,3,8,14,15].includes(j),horizontal:[0,4,6,7,13].includes(j)?'center':undefined}});
-    S.getCell(rw,10).numFmt='#,##0.##';S.getCell(rw,11).numFmt='#,##0.##';S.getCell(rw,12).numFmt='#,##0.00';S.getCell(rw,13).numFmt='#,##0';
-    if(x.fd===2)S.getCell(rw,7).fill=fill(ORG);if(x.stock.startsWith('สำรอง')){S.getCell(rw,15).fill=fill('FFE699');S.getCell(rw,15).font=font(9,true)}
-    if(x.dup){S.getCell(rw,16).fill=fill(YEL);S.getCell(rw,16).font=font(9,true,'C00000')}
+  const AU=actualUse();
+  rows.forEach((x,i)=>{const rw=L0+i;[i+1,x.cat,x.name,x.spec,x.unit,x.grade,x.food,x.ms.size,x.mnames.join(', '),x.qty,Math.round(x.use*100)/100,AU[x.k]?Math.round(AU[x.k]*100)/100:null,Math.round(x.avg*100)/100,Math.round(x.val),x.A.size?x.A.size+' เครื่อง':'',x.stock,x.dup].forEach((v,j)=>{const c=S.getCell(rw,j+1);c.value=v===''||v==null?null:v;c.border=BOX;c.font=font(9);c.alignment={vertical:'middle',wrapText:[2,3,8,15,16].includes(j),horizontal:[0,4,6,7,14].includes(j)?'center':undefined}});
+    S.getCell(rw,10).numFmt='#,##0.##';S.getCell(rw,11).numFmt='#,##0.##';S.getCell(rw,12).numFmt='#,##0.##';S.getCell(rw,13).numFmt='#,##0.00';S.getCell(rw,14).numFmt='#,##0';
+    if(AU[x.k]){S.getCell(rw,12).font=font(9,true);if(x.use>0&&AU[x.k]>x.use){S.getCell(rw,12).fill=fill('FFC7CE');S.getCell(rw,12).font=font(9,true,'9C0006')}}
+    if(x.fd===2)S.getCell(rw,7).fill=fill(ORG);if(x.stock.startsWith('สำรอง')){S.getCell(rw,16).fill=fill('FFE699');S.getCell(rw,16).font=font(9,true)}
+    if(x.dup){S.getCell(rw,17).fill=fill(YEL);S.getCell(rw,17).font=font(9,true,'C00000')}
     if(x.spec==='(ยังไม่ระบุสเปก)')S.getCell(rw,4).font=font(9,false,'C00000',true)});
   if(!rows.length){S.getCell(L0,1).value='ยังไม่มีข้อมูลอะไหล่';S.getCell(L0,1).font=font(9,false,'808080',true)}
   if(rows.length)S.autoFilter={from:{row:L0-1,column:1},to:{row:L0-1+rows.length,column:sh.length}};
@@ -907,7 +916,7 @@ async function bkLoad(file){
     for(const [id,v] of Object.entries(d.machines))if(ids(id)&&v&&typeof v==='object')jobs.push(()=>db.doc('machines/'+id).set(v));
     for(const [id,v] of Object.entries(d.pm))if(ids(id)&&v&&typeof v==='object'){const it={};for(const [k,r] of Object.entries(v.items||{}))if(r&&ids(k))it[k]={...r,id:k,mid:id};jobs.push(()=>db.doc('pm/'+id).set({items:it}))}
     const F=window.__FB;if(F)for(const id of rNew){const r=fR[id];if(!ids(id)||!r||typeof r!=='object')continue;
-      jobs.push(()=>F.fs.doc('rp/'+id).set({mid:String(r.mid||''),date:String(r.date||''),what:String(r.what||''),parts:String(r.parts||''),ph:Array.isArray(r.ph)?r.ph.filter(ids):[],cp:r.cp===''||r.cp==null||isNaN(+r.cp)?'':+r.cp,cl:r.cl===''||r.cl==null||isNaN(+r.cl)?'':+r.cl,doc:String(r.doc||''),fl:Array.isArray(r.fl)?r.fl.filter(ids).slice(0,3):[],uid:String(r.uid||''),by:String(r.by||''),ts:F.Stamp(typeof r.ts==='number'?r.ts:Date.now())}))}
+      jobs.push(()=>F.fs.doc('rp/'+id).set({mid:String(r.mid||''),date:String(r.date||''),what:String(r.what||''),parts:String(r.parts||''),ph:Array.isArray(r.ph)?r.ph.filter(ids):[],cp:r.cp===''||r.cp==null||isNaN(+r.cp)?'':+r.cp,cl:r.cl===''||r.cl==null||isNaN(+r.cl)?'':+r.cl,doc:String(r.doc||''),fl:Array.isArray(r.fl)?r.fl.filter(ids).slice(0,3):[],...(Array.isArray(r.pu)?{pu:r.pu.slice(0,20).filter(x=>x&&typeof x==='object').map(x=>({pid:String(x.pid||''),name:String(x.name||''),spec:String(x.spec||''),unit:String(x.unit||''),price:+x.price||0,qty:+x.qty||0}))}:{}),uid:String(r.uid||''),by:String(r.by||''),ts:F.Stamp(typeof r.ts==='number'?r.ts:Date.now())}))}
     hold=true;
     try{for(let i=0;i<jobs.length;i+=25){banner(`กำลังกู้คืนข้อมูล… ${Math.min(i+25,jobs.length)}/${jobs.length} อย่าปิดหน้านี้`);await Promise.all(jobs.slice(i,i+25).map(f=>f()))}}finally{hold=false;refresh()}
     banner('');toast('กู้คืนข้อมูลเรียบร้อย');
@@ -927,10 +936,14 @@ document.addEventListener('change',e=>{if(e.target.id==='bk-file'&&e.target.file
    rp/<id>  : {mid,date:'YYYY-MM-DD',what,parts,ph:[photoIds],uid,by,ts(server time),ets?}
    rpi/<id> : {rid,mid,uid,ts,d:'data:image/jpeg;base64,...'}  — photos are separate docs, loaded only when opened
    rp.cp ค่าอะไหล่, rp.cl ค่าจ้างภายนอก (บาท, ไม่บังคับ), rp.doc เลขที่ PO/ใบเสนอราคา, rp.fl:[fileIds]
+   rp.pu:[{pid,name,spec,unit,price,qty}] อะไหล่ที่ใช้ซ่อม (เลือกจากรายการอะไหล่ของเครื่อง หรือพิมพ์เอง) • rp.parts = ข้อความสรุป (บันทึกเก่าใช้ช่องนี้)
    rpf/<id> : {rid,mid,uid,ts,name,type,d:dataURL}  — ไฟล์แนบ PDF/รูป (PO, ใบเสนอราคา) */
 let RP={}, RPX=null, RPREF=null;
 const RP_MAX=5, RP_EDIT_MS=24*3600e3, RF_MAX=3, RF_LIM=950000;
 const rpCost=r=>(+r.cp||0)+(+r.cl||0);
+const PU_MAX=20;
+const puLab=p=>(p.name||'').trim()+((p.spec||'').trim()?' | '+p.spec.trim():'');
+const puText=u=>puLab(u)+' ×'+(+u.qty||0)+(u.unit?' '+u.unit:'');
 const baht=n=>Number(n).toLocaleString('th-TH',{maximumFractionDigits:2});
 const CLIP='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10.5 4.5 5.8 9.2a1.4 1.4 0 0 0 2 2l5-5a2.8 2.8 0 0 0-4-4l-5.2 5.2a4.2 4.2 0 0 0 6 6L14 9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
 const FBX=()=>window.__FB;
@@ -1019,7 +1032,7 @@ function openData(d,name){const [h,b]=d.split(',');const mt=(h.match(/data:([^;]
 /* ---- add / edit form ---- */
 let RD=null; // {id?,mid,date,what,parts,keep:[photoIds],add:[dataURLs]}
 function rpOpen(rec,mid){
-  RD=rec?{id:rec.id,mid:rec.mid,date:rec.date,what:rec.what||'',parts:rec.parts||'',cp:rec.cp??'',cl:rec.cl??'',doc:rec.doc||'',keep:[...(rec.ph||[])],add:[],fkeep:[...(rec.fl||[])],fadd:[]}:{mid:mid||'',date:today(),what:'',parts:'',cp:'',cl:'',doc:'',keep:[],add:[],fkeep:[],fadd:[]};
+  RD=rec?{id:rec.id,mid:rec.mid,date:rec.date,what:rec.what||'',parts:rec.parts||'',cp:rec.cp??'',cl:rec.cl??'',doc:rec.doc||'',keep:[...(rec.ph||[])],add:[],fkeep:[...(rec.fl||[])],fadd:[],pu:(rec.pu||[]).map(u=>({...u})),legacy:Array.isArray(rec.pu)?'':(rec.parts||''),cpAuto:rec.cp===''||rec.cp==null}:{mid:mid||'',date:today(),what:'',parts:'',cp:'',cl:'',doc:'',keep:[],add:[],fkeep:[],fadd:[],pu:[],legacy:'',cpAuto:true};
   const ms=[...machines()].sort((a,b)=>a.id.localeCompare(b.id));
   $('rpdlg').innerHTML=`<div class="box rpbox" role="dialog" aria-modal="true" aria-labelledby="rph">
    <h3 id="rph">${RD.id?'แก้ไขบันทึกการซ่อม':'บันทึกการซ่อม'}</h3>
@@ -1027,12 +1040,16 @@ function rpOpen(rec,mid){
      `<select id="rp-mid"><option value="">— เลือกเครื่อง —</option>${ms.map(m=>`<option value="${esc(m.id)}">${esc(m.id)} · ${esc(m.n)}</option>`).join('')}</select>`}</div>
    <div class="f r"><label for="rp-date">วันที่ซ่อม <i>*</i></label><input id="rp-date" type="date" value="${esc(RD.date)}" max="${today()}"></div>
    <div class="f r"><label for="rp-what">ซ่อมอะไร / อาการ <i>*</i></label><textarea id="rp-what" rows="3" placeholder="เช่น ใบมีดบิ่น เปลี่ยนใบมีดใหม่">${esc(RD.what)}</textarea></div>
-   <div class="f o"><label for="rp-parts">อะไหล่ที่ใช้ (ถ้ามี)</label><input id="rp-parts" value="${esc(RD.parts)}" placeholder="เช่น ใบมีด 2 ใบ, ซีลยาง"></div>
+   <div class="f o"><label>อะไหล่ที่ใช้ (ถ้ามี)</label>
+    ${RD.legacy?`<input id="rp-parts" value="${esc(RD.legacy)}" aria-label="อะไหล่ที่ใช้ (บันทึกเดิม)"><p class="who" style="margin:2px 0 6px">ข้อความเดิม แก้ได้ หรือเพิ่มแถวด้านล่าง</p>`:''}
+    <div id="rp-pu"></div><datalist id="dl-pu"></datalist>
+    <button class="btn" id="rp-addpu" type="button">+ เพิ่มอะไหล่</button>
+    <p class="who" style="margin:4px 0 0">เลือกจากรายการอะไหล่ของเครื่องนี้ หรือพิมพ์ชื่อเองถ้าไม่มีในรายการ</p></div>
    <div class="f o"><label>รูปภาพ (สูงสุด ${RP_MAX} รูป ย่อขนาดอัตโนมัติ)</label>
     <div class="rp-th" id="rp-th"></div>
     <label class="btn" id="rp-addph" style="cursor:pointer;text-align:center">${CAM} ถ่าย / เลือกรูป<input type="file" id="rp-file" accept="image/*" multiple hidden></label></div>
    <details class="rp-more"${RD.cp!==''||RD.cl!==''||RD.doc||RD.fkeep.length?' open':''}><summary>ค่าใช้จ่าย / เอกสาร (ไม่บังคับ)</summary>
-    <div class="rp-2"><div class="f o"><label for="rp-cp">ค่าอะไหล่ (บาท)</label><input id="rp-cp" type="number" inputmode="decimal" min="0" step="any" value="${esc(RD.cp)}"></div>
+    <div class="rp-2"><div class="f o"><label for="rp-cp">ค่าอะไหล่ (บาท)</label><input id="rp-cp" type="number" inputmode="decimal" min="0" step="any" value="${esc(RD.cp)}"><span class="who" id="rp-cpnote"></span></div>
     <div class="f o"><label for="rp-cl">ค่าจ้างภายนอก (บาท)</label><input id="rp-cl" type="number" inputmode="decimal" min="0" step="any" value="${esc(RD.cl)}"></div></div>
     <div class="f o"><label for="rp-doc">เลขที่ PO / ใบเสนอราคา</label><input id="rp-doc" value="${esc(RD.doc)}" placeholder="เช่น PO-2026-0123"></div>
     <div class="f o"><label>ไฟล์แนบ PO / ใบเสนอราคา (PDF หรือรูป สูงสุด ${RF_MAX} ไฟล์)</label>
@@ -1042,7 +1059,7 @@ function rpOpen(rec,mid){
    </details>
    <p class="warn" id="rp-err" hidden></p>
    <div class="row"><button class="btn" id="rp-cancel" type="button">ยกเลิก</button><button class="btn pri" id="rp-save" type="button">บันทึก</button></div></div>`;
-  $('rpdlg').style.display='flex';rpThumbs();rpFl();setTimeout(()=>($('rp-mid')||$('rp-what')).focus(),30)}
+  $('rpdlg').style.display='flex';rpThumbs();rpFl();rpPuDraw();setTimeout(()=>($('rp-mid')||$('rp-what')).focus(),30)}
 async function rpThumbs(){const t=$('rp-th');if(!t)return;
   const keep=RD.keep.map((id,i)=>`<div class="tw"><img data-k="${esc(id)}" alt="รูปที่ ${i+1}"><button type="button" data-xk="${i}" aria-label="ลบรูป">×</button></div>`);
   const add=RD.add.map((d,i)=>`<div class="tw"><img src="${d}" alt="รูปใหม่ ${i+1}"><button type="button" data-xa="${i}" aria-label="ลบรูป">×</button></div>`);
@@ -1058,6 +1075,18 @@ async function rpFFiles(files){const room=RF_MAX-RD.fkeep.length-RD.fadd.length;
   const b=$('rp-save');b.disabled=true;b.textContent='กำลังเตรียมไฟล์…';const err=[];
   for(const f of fl.slice(0,room)){try{RD.fadd.push(await prepFile(f))}catch(e){err.push(f.name+(e.message==='pdfbig'?' (PDF ใหญ่เกิน 700 KB ให้ถ่ายรูปแทน หรือย่อไฟล์ก่อน)':e.message==='type'?' (รับเฉพาะ PDF หรือรูป)':' (เปิดไฟล์ไม่ได้)'))}}
   b.disabled=false;b.textContent='บันทึก';rpFl();rpErr(err.length?'แนบไม่ได้: '+err.join(', '):'')}
+/* ---- อะไหล่ที่ใช้ซ่อม ---- */
+function rpMid(){return RD.id||RD.mid?RD.mid:($('rp-mid')?.value||'')}
+function rpPuOpts(){const ps=partsOf(rpMid());const d=$('dl-pu');if(d)d.innerHTML=[...new Set(ps.map(puLab).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');return ps}
+function rpPuDraw(){const t=$('rp-pu');if(!t)return;rpPuOpts();
+  t.innerHTML=RD.pu.map((u,i)=>`<div class="pu-r"><input data-pu="${i}" list="dl-pu" value="${esc(puLab(u))}" placeholder="เลือกหรือพิมพ์ชื่ออะไหล่" aria-label="อะไหล่แถวที่ ${i+1}" autocomplete="off"><input data-puq="${i}" type="number" inputmode="decimal" min="0" step="any" value="${esc(u.qty)}" aria-label="จำนวน"><span class="who pu-u">${esc(u.unit||'')}</span><button type="button" data-xpu="${i}" aria-label="ลบแถว">×</button></div>`).join('');
+  $('rp-addpu').hidden=RD.pu.length>=PU_MAX}
+function rpPuSet(i,txt){const ps=partsOf(rpMid()),u=RD.pu[i];if(!u)return;const v=txt.trim();const hit=ps.find(p=>puLab(p)===v);
+  if(hit)Object.assign(u,{pid:hit.id,name:(hit.name||'').trim(),spec:(hit.spec||'').trim(),unit:hit.unit||'',price:+hit.price||0});
+  else{const [n,...sp]=v.split(' | ');Object.assign(u,{pid:'',name:n.trim(),spec:sp.join(' | ').trim(),unit:'',price:0})}
+  const e=document.querySelector(`#rp-pu [data-pu="${i}"]`);if(e)e.parentNode.querySelector('.pu-u').textContent=u.unit||'';rpAutoCost()}
+function rpAutoCost(){if(!RD.cpAuto)return;const c=RD.pu.reduce((s,u)=>s+(+u.price||0)*(+u.qty||0),0);const e=$('rp-cp');if(!e)return;
+  e.value=c?Math.round(c*100)/100:'';$('rp-cpnote').textContent=c?'คำนวณจากราคาในรายการอะไหล่ (แก้ได้)':'';if(c)document.querySelector('.rp-more').open=true}
 const RPI={};
 async function rpImg(id){if(RPI[id]!==undefined)return RPI[id];const g=await FBX().fs.doc('rpi/'+id).get();RPI[id]=g.exists?g.data().d:null;return RPI[id]}
 function rpErr(t){const e=$('rp-err');if(!e)return;e.textContent=t||'';e.hidden=!t}
@@ -1068,7 +1097,10 @@ async function rpFiles(files){const room=RP_MAX-RD.keep.length-RD.add.length;con
   for(const f of fl.slice(0,room)){try{RD.add.push(await shrink(f))}catch(e){bad++}}
   b.disabled=false;b.textContent='บันทึก';rpThumbs();if(bad)rpErr(`เปิดรูปไม่ได้ ${bad} รูป (ไฟล์อาจไม่ใช่รูปภาพ) ลองเลือกรูปอื่น`)}
 async function rpSave(){const F=FBX();if(!F){toast('ยังไม่ได้เชื่อมฐานข้อมูล');return}
-  const mid=RD.id?RD.mid:(RD.mid||$('rp-mid')?.value||''),date=$('rp-date').value,what=$('rp-what').value.trim(),parts=$('rp-parts').value.trim();
+  const mid=RD.id?RD.mid:(RD.mid||$('rp-mid')?.value||''),date=$('rp-date').value,what=$('rp-what').value.trim();
+  const pu=RD.pu.filter(u=>(u.name||'').trim()).map(u=>({pid:u.pid||'',name:u.name.trim(),spec:(u.spec||'').trim(),unit:u.unit||'',price:+u.price||0,qty:+u.qty||0}));
+  if(pu.some(u=>!(u.qty>0))){rpErr('ใส่จำนวนอะไหล่ที่ใช้ให้ครบ');return}
+  const parts=[($('rp-parts')?.value||'').trim(),...pu.map(puText)].filter(Boolean).join(', ');
   const num=id=>{const v=$(id).value.trim();return v===''?'':Math.max(0,+v)};const cp=num('rp-cp'),cl=num('rp-cl'),doc=$('rp-doc').value.trim();
   if(Number.isNaN(cp)||Number.isNaN(cl)){rpErr('ค่าใช้จ่ายต้องเป็นตัวเลข');return}
   if(!mid){rpErr('เลือกเครื่องจักรก่อน');return}if(!date){rpErr('ใส่วันที่ซ่อม');return}if(date>today()){rpErr('วันที่ซ่อมต้องไม่เกินวันนี้');return}if(!what){rpErr('ใส่ว่าซ่อมอะไร / อาการ');return}
@@ -1078,7 +1110,7 @@ async function rpSave(){const F=FBX();if(!F){toast('ยังไม่ได้�
   const ph=[...RD.keep,...newIds];
   const fIds=[];for(const f of RD.fadd){const fid=fs.collection('rpf').doc().id;fIds.push(fid);RFC[fid]={...f};ops.push(fs.doc('rpf/'+fid).set({rid,mid,uid:me,ts:TS,name:f.name,type:f.type,d:f.d}))}
   const fl=[...RD.fkeep,...fIds];
-  const rec=old?{mid,date,what,parts,ph,cp,cl,doc,fl,uid:old.uid,by:old.by||'',ts:old.ts,ets:TS,eby:me}:{mid,date,what,parts,ph,cp,cl,doc,fl,uid:me,by:(window.__myName||''),ts:TS};
+  const rec=old?{mid,date,what,parts,pu,ph,cp,cl,doc,fl,uid:old.uid,by:old.by||'',ts:old.ts,ets:TS,eby:me}:{mid,date,what,parts,pu,ph,cp,cl,doc,fl,uid:me,by:(window.__myName||''),ts:TS};
   ops.push(fs.doc('rp/'+rid).set(rec));
   if(old)for(const id of (old.ph||[]))if(!ph.includes(id))ops.push(fs.doc('rpi/'+id).delete());
   if(old)for(const id of (old.fl||[]))if(!fl.includes(id))ops.push(fs.doc('rpf/'+id).delete());
@@ -1097,7 +1129,7 @@ async function rpView(id){const r=RP[id];if(!r)return;
   $('rpdlg').style.display='flex';
   for(const sp of $('rpdlg').querySelectorAll('[data-fn]'))rpFile(sp.dataset.fn).then(f=>{sp.textContent=f?f.name:'ไฟล์นี้ยังไม่ถูกส่งหรือถูกลบแล้ว'}).catch(()=>{sp.textContent='เปิดไฟล์ไม่ได้'});
   for(const im of $('rpdlg').querySelectorAll('img[data-k]'))rpImg(im.dataset.k).then(d=>{if(d){im.src=d;im.parentNode.dataset.ok=1}else im.replaceWith(Object.assign(document.createElement('span'),{className:'who',textContent:'รูปนี้ยังไม่ถูกส่งหรือถูกลบแล้ว'}))}).catch(()=>{})}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-rnew],[data-re],[data-rd],[data-rv],#rp-cancel,#rp-save,[data-xk],[data-xa],[data-full],[data-xfk],[data-xfa],[data-fo]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-rnew],[data-re],[data-rd],[data-rv],#rp-cancel,#rp-save,[data-xk],[data-xa],[data-full],[data-xfk],[data-xfa],[data-fo],#rp-addpu,[data-xpu]');if(!t)return;
   if(t.dataset.rnew!==undefined){if(readOnly){toast('บัญชีนี้ดูข้อมูลได้อย่างเดียว');return}rpOpen(null,t.dataset.rnew)}
   else if(t.dataset.re)rpOpen(RP[t.dataset.re]);
   else if(t.dataset.rd)rpDel(t.dataset.rd);
@@ -1106,11 +1138,18 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-rnew],[dat
   else if(t.id==='rp-save')rpSave();
   else if(t.dataset.xk!==undefined){RD.keep.splice(+t.dataset.xk,1);rpThumbs()}
   else if(t.dataset.xa!==undefined){RD.add.splice(+t.dataset.xa,1);rpThumbs()}
+  else if(t.id==='rp-addpu'){if(!rpMid()){rpErr('เลือกเครื่องจักรก่อน');return}RD.pu.push({pid:'',name:'',spec:'',unit:'',price:0,qty:1});rpPuDraw();const ins=document.querySelectorAll('#rp-pu [data-pu]');ins[ins.length-1]?.focus()}
+  else if(t.dataset.xpu!==undefined){RD.pu.splice(+t.dataset.xpu,1);rpPuDraw();rpAutoCost()}
   else if(t.dataset.xfk!==undefined){RD.fkeep.splice(+t.dataset.xfk,1);rpFl()}
   else if(t.dataset.xfa!==undefined){RD.fadd.splice(+t.dataset.xfa,1);rpFl()}
   else if(t.dataset.fo){rpFile(t.dataset.fo).then(f=>{if(f)openData(f.d,f.name);else toast('ไฟล์นี้ยังไม่ถูกส่งหรือถูกลบแล้ว')}).catch(()=>toast('เปิดไฟล์ไม่ได้'))}
   else if(t.dataset.full){e.preventDefault();const d=RPI[t.dataset.full];if(d){const w=open();if(w){w.document.write(`<title>รูป</title><body style="margin:0;background:#111"><img src="${d}" style="max-width:100%;display:block;margin:auto">`);w.document.close()}}}});
-document.addEventListener('change',e=>{if(e.target.id==='rp-file'&&e.target.files.length){rpFiles(e.target.files);e.target.value=''}
+document.addEventListener('input',e=>{const t=e.target;if(!RD)return;
+  if(t.dataset.pu!==undefined)rpPuSet(+t.dataset.pu,t.value);
+  else if(t.dataset.puq!==undefined){const u=RD.pu[+t.dataset.puq];if(u){u.qty=t.value===''?'':+t.value;rpAutoCost()}}
+  else if(t.id==='rp-cp'){RD.cpAuto=t.value==='';$('rp-cpnote').textContent=''}});
+document.addEventListener('change',e=>{if(e.target.id==='rp-mid'&&RD){RD.pu=RD.pu.map(u=>({...u,pid:'',price:0}));rpPuDraw();rpAutoCost()}
+  if(e.target.id==='rp-file'&&e.target.files.length){rpFiles(e.target.files);e.target.value=''}
   if(e.target.id==='rp-ffile'&&e.target.files.length){rpFFiles(e.target.files);e.target.value=''}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('rpdlg')?.style.display==='flex')rpClose()});
 
