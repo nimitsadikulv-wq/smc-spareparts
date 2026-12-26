@@ -10,7 +10,7 @@ service cloud.firestore {
 
     function canRead(c) {
       return (c == 'admin' && isAdmin())
-        || (signedIn() && c in ['config', 'machines', 'pm', 'locks', 'users', 'rp', 'rpi']);
+        || (signedIn() && c in ['config', 'machines', 'pm', 'locks', 'users', 'rp', 'rpi', 'rpf']);
     }
     function canCreate(c, id) {
       return (c == 'config' && isAdmin())
@@ -20,10 +20,14 @@ service cloud.firestore {
         || (c == 'users' && signedIn() && request.auth.uid == id)
         // ประวัติการซ่อม: สร้างในชื่อตัวเอง เวลาเซิร์ฟเวอร์ รูปไม่เกิน 5
         || (c == 'rp' && (isAdmin() || (signedIn() && nd().uid == request.auth.uid && nd().ts == request.time
-              && nd().what is string && nd().what.size() > 0 && nd().ph is list && nd().ph.size() <= 5)))
+              && nd().what is string && nd().what.size() > 0 && nd().ph is list && nd().ph.size() <= 5
+              && (!('fl' in nd()) || (nd().fl is list && nd().fl.size() <= 3)))))
         // รูปประกอบ (ย่อแล้ว ไม่เกินรูปละ ~330 KB)
         || (c == 'rpi' && signedIn() && nd().uid == request.auth.uid && nd().ts == request.time
-              && nd().d is string && nd().d.size() < 400000);
+              && nd().d is string && nd().d.size() < 400000)
+        // ไฟล์แนบ PO / ใบเสนอราคา (PDF หรือรูป ไม่เกินไฟล์ละ ~700 KB)
+        || (c == 'rpf' && signedIn() && nd().uid == request.auth.uid && nd().ts == request.time
+              && nd().d is string && nd().d.size() < 1000000);
     }
     function canUpdate(c, id) {
       return (c == 'config' && isAdmin())
@@ -33,13 +37,14 @@ service cloud.firestore {
         || (c == 'users' && signedIn() && request.auth.uid == id)
         // แก้ประวัติซ่อม: แอดมิน หรือเจ้าของภายใน 24 ชม. (ห้ามเปลี่ยนเจ้าของ/เวลาบันทึก)
         || (c == 'rp' && (isAdmin() || (signedIn() && owner24(resource.data)
-              && nd().uid == resource.data.uid && nd().ts == resource.data.ts && nd().ph is list && nd().ph.size() <= 5)));
+              && nd().uid == resource.data.uid && nd().ts == resource.data.ts && nd().ph is list && nd().ph.size() <= 5
+              && (!('fl' in nd()) || (nd().fl is list && nd().fl.size() <= 3)))));
     }
     function canDelete(c, id) {
       return (c == 'config' && isAdmin())
         || (c in ['machines', 'pm', 'locks'] && signedIn())
         || (c == 'users' && signedIn() && request.auth.uid == id)
-        || (c in ['rp', 'rpi'] && (isAdmin() || (signedIn() && owner24(resource.data))));
+        || (c in ['rp', 'rpi', 'rpf'] && (isAdmin() || (signedIn() && owner24(resource.data))));
     }
 
     // ข้อมูลจริง
