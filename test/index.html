@@ -26,6 +26,8 @@ button{cursor:pointer}
 header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .top{display:flex;gap:12px;align-items:center;justify-content:space-between;max-width:1400px;margin:auto;padding:12px clamp(12px,2.4vw,28px) 0}
 .brand{display:flex;align-items:center;gap:12px}
+/* จอแคบมาก (320px): ให้ชื่อหดได้ ไม่ดันปุ่มจนหน้ากว้างเกินจอ */
+.brand{min-width:0;flex:1 1 auto}.brand h1{min-width:0;overflow-wrap:anywhere}.hbtns{flex:none}
 .logo{flex:none;width:40px;height:40px;border-radius:10px;background:#10213f;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:.5px}
 header h1{font-size:clamp(17px,2vw,22px);color:var(--navy)}
 header h1 small{display:block;font-size:13px;font-weight:400;color:var(--mut);margin-top:2px}
@@ -89,6 +91,8 @@ b.over{color:#9c0006}
 .sec h3{font-size:17px}
 .step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--pri-soft);color:var(--pri);font-size:13px;margin-right:6px;vertical-align:1px}
 .saved{font-size:12.5px;color:var(--mut)}
+/* สถานะบันทึกอยู่บรรทัดของตัวเอง สูงคงที่ ข้อความยาว/สั้นไม่ทำให้หน้าขยับ */
+#msaved{flex:1 0 100%;order:3;min-height:1.5em;line-height:1.5em;margin-top:-6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 14px;align-items:end}
 .f{display:flex;flex-direction:column;gap:4px}
 .f label{font-size:13px;font-weight:500;color:var(--mut)}
@@ -185,7 +189,8 @@ td.icons{white-space:nowrap}
 .rp-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .btn.sm{min-height:34px;padding:4px 10px;font-size:13.5px;display:inline-flex;align-items:center;gap:4px;box-shadow:none}
 .rp-pend{display:inline-block;background:var(--amb);color:#fff;border-radius:6px;padding:0 6px;font-size:11.5px;font-weight:600}
-.rpbox{max-width:520px!important;max-height:92vh;overflow:auto}.rpbox h3{margin:0 0 12px}.rpbox .f{margin-bottom:12px;display:flex;flex-direction:column;gap:4px}
+/* หน้าต่างบันทึกซ่อมยึดด้านบน: เปิดส่วนเพิ่ม/เพิ่มแถวแล้วขยายลงล่าง ไม่ดันช่องที่กำลังพิมพ์ขึ้น */
+#rpdlg{align-items:flex-start;padding-top:max(16px,3vh)}.rpbox{max-width:520px!important;max-height:92vh;overflow:auto}.rpbox h3{margin:0 0 12px}.rpbox .f{margin-bottom:12px;display:flex;flex-direction:column;gap:4px}
 .rp-fix{padding:8px 0;font-weight:600}
 .rp-th{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .tw{position:relative;width:84px;height:84px;border-radius:8px;overflow:hidden;background:var(--sunk);border:1px solid var(--line)}
@@ -264,7 +269,7 @@ body.locked header,body.locked main{display:none}
 <script src="../vendor/firebase-app-compat.js"></script>
 <script src="../vendor/firebase-auth-compat.js"></script>
 <script src="../vendor/firebase-firestore-compat.js"></script>
-<script src="config.js?v=1798254907"></script>
+<script src="config.js?v=1798264775"></script>
 <script>
 window.__startApp=function(RAW){
 
@@ -463,7 +468,7 @@ function fieldHtml(f,v,pre,tch){
 const gBadge=m=>{const o=MASTER.find(x=>x.id===m.id);return (HI(m.g)?gTag(m.g,1):`<span class="chip">${esc(gLabel(m.g))}</span>`)+(o&&o.g!==m.g?` <span class="who">(เดิมในบัญชี: ${esc(o.g)})</span>`:'')};
 let whoCache={};
 async function whoName(id){if(!id||!userCap)return '';if(whoCache[id]==null){const ps=await userCap.profiles([id]);whoCache[id]=ps[id]?.name||''}return whoCache[id]}
-function detail(){
+function detail(){detailStale=false;
   const m=mById(sel); if(!m){$('detail').innerHTML='';return}
   const ps=partsOf(m.id), tot=ps.reduce((s,p)=>s+val(p),0);
   $('detail').innerHTML=`
@@ -486,7 +491,7 @@ function detail(){
   </div>
   <div id="ccard" data-k="${coolKind(m.t)}">${coolCard(m)}</div>
   <div class="card">
-   <div class="sec"><h3><span class="step">2</span>อะไหล่ของเครื่องนี้ <span style="color:var(--mut);font-weight:500;font-size:15px">${ps.length} รายการ • ${fmt(tot)} บาท/ปี</span></h3>
+   <div class="sec"><h3><span class="step">2</span>อะไหล่ของเครื่องนี้ <span id="pcount" style="color:var(--mut);font-weight:500;font-size:15px">${ps.length} รายการ • ${fmt(tot)} บาท/ปี</span></h3>
     <div class="row" style="margin:0"><button class="btn" id="copyp">คัดลอกจากเครื่องอื่น</button><button class="btn pri" id="addp">+ เพิ่มอะไหล่</button></div></div>
    ${isOff(m)?`<p class="warn">เครื่องนี้สถานะ "${esc(m.st)}" ไม่ต้องกรอกอะไหล่ (อะไหล่ที่มีอยู่จะไม่นับในสรุปและยอดรวม)</p>`:''}
    <div id="plist"></div><div id="pform"></div>
@@ -513,7 +518,7 @@ function coolWarn(m){const w=[];
 function coolSync(){const m=mById(sel),c=$('ccard');if(!m||!c)return;const k=coolKind(m.t);if(c.dataset.k===k)return;c.dataset.k=k;c.innerHTML=coolCard(m);
   for(const f of CF)if(f[2]==='list'){const d=$('dl-m-'+f[0]);if(d)d.innerHTML=(O[f[3]]||[]).map(v=>`<option value="${esc(v)}">`).join('')}}
 function plist(){
-  const ps=partsOf(sel);
+  const ps=partsOf(sel);{const c=$('pcount');if(c)c.textContent=`${ps.length} รายการ • ${fmt(ps.reduce((s,p)=>s+val(p),0))} บาท/ปี`}
   $('plist').innerHTML=ps.length?`<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>ประเภท / ชื่อ</th><th>สเปก</th><th>จำนวน</th><th>รอบ (ด.)</th><th>ราคา</th><th>บาท/ปี</th><th>อาหาร / เกรด</th><th></th></tr></thead><tbody>${ps.map((p,i)=>{const w=pWarn(p);return `<tr class="${p.contact==='สัมผัสโดยตรง'?'food':''}"><td>${i+1}</td><td><b>${esc(p.name)}</b><br><span class="who">${esc(p.cat||'-')}</span></td><td>${esc(p.spec||'-')}</td><td class="n">${fmt(p.qty,2)} ${esc(p.unit||'')}</td><td class="n">${esc(p.cycle||'-')}</td><td class="n">${fmt(p.price,2)}</td><td class="n">${fmt(val(p))}</td><td>${esc(p.contact||'-')}<br><span class="who">${esc(p.grade||'')}</span>${w.length?`<div class="warn">⚠ ${esc(w.join(' • '))}</div>`:''}</td><td class="act"><button data-e="${esc(p.id)}">แก้ไข</button><button class="del" data-d="${esc(p.id)}" aria-label="ลบ ${esc(p.name)}" title="ลบ"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 3.5h5M3.5 6h13M5.5 6l.8 10a1.5 1.5 0 0 0 1.5 1.4h4.4a1.5 1.5 0 0 0 1.5-1.4l.8-10M8.5 9v5.5M11.5 9v5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่มีอะไหล่ กด "+ เพิ่มอะไหล่"</div>';
 }
 function pform(focus){
@@ -1167,9 +1172,20 @@ function rpSubscribe(){const F=FBX();if(!F)return;
 function setTab(t){tab=t;$('kpis').style.display=t==='reg'||t==='rep'?'none':'';for(const k of['reg','fill','rep','sum','chk']){$('t-'+k).setAttribute('aria-selected',k===t);$('v-'+k).hidden=k!==t}
   if(t==='sum')summary();if(t==='chk')chkView();if(t==='reg')reg();if(t==='rep')repView();snap()}
 let hold=false;
+/* หน้าเครื่องกำลังถูกใช้งาน (โฟกัสอยู่ในหน้า หรือนิ้ว/เมาส์กดค้าง): ห้ามวาดใหม่ทั้งหน้า ไม่งั้นโฟกัสหลุด
+   หรือปุ่มที่กำลังกดถูกแทนที่จนกดไม่ติด (เจอบนมือถือหลังพิมพ์แล้วกดปุ่มทันที) — วาดใหม่ทีหลังเมื่อว่าง */
+let ptrDown=false,detailStale=false,staleT=0;
+const busyDetail=()=>{const a=document.activeElement;return ptrDown||!!(a&&a!==document.body&&a.closest&&a.closest('#detail'))};
+function staleLater(){clearTimeout(staleT);staleT=setTimeout(()=>{if(!detailStale||tab!=='fill')return;if(busyDetail()){staleLater();return}detailStale=false;detail()},600)}
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#detail'))ptrDown=true},true);
+for(const ev of['pointerup','pointercancel'])document.addEventListener(ev,()=>{if(ptrDown)setTimeout(()=>{ptrDown=false;if(detailStale)staleLater()},0)},true);
+document.addEventListener('focusout',()=>{if(detailStale)staleLater()},true);
 function refresh(){if(hold)return;kpis();list();
-  if(tab==='fill'){const a=document.activeElement, inForm=a&&a.closest&&(a.closest('#mform')||a.closest('#cform')||a.closest('.pform'));
-    if(inForm){plist();const m=mById(sel);for(const f of ALLF){const e=$('m-'+f[0]);if(e&&e!==a&&e.value!==String(m[f[0]]??''))e.value=m[f[0]]??''}}
+  if(tab==='fill'){const a=document.activeElement, inForm=busyDetail();if(inForm)detailStale=true;
+    /* กำลังพิมพ์อยู่: อย่าวาดหน้าใหม่ทั้งหน้า (โฟกัสหลุด คีย์บอร์ดมือถือปิด หน้าเด้ง) อัปเดตเฉพาะช่องอื่น */
+    if(inForm){plist();const m=mById(sel);if(m){for(const f of ALLF){const e=$('m-'+f[0]);if(e&&e!==a&&e.value!==String(m[f[0]]??''))e.value=m[f[0]]??''}
+      for(const k of['n','a','rm','c','hp']){const e=$('a-'+k);if(e&&e!==a&&e.value!==String(m[k]??''))e.value=m[k]??''}
+      const nm=$('mname');if(nm&&a?.id!=='a-n'&&nm.textContent!==m.n)nm.textContent=m.n;const gb=$('gbadge');if(gb){const h=gBadge(m);if(gb.innerHTML!==h)gb.innerHTML=h}}}
     else detail()}
   else if(tab==='sum')summary();else if(tab==='reg')reg();else if(tab==='rep')repView();else chkView();}
 function choose(id){sel=id;draft=null;mTch=[];list();detail();snap();if(innerWidth<860)$('detail').scrollIntoView({behavior:'smooth'})}
@@ -1252,6 +1268,8 @@ hot?.ready?hot.ready(start):start(hot?.data??{});
   rpSubscribe();
   db.collection('pm').onSnapshot(s=>{const o={};for(const d of s.docs){const it=d.data().items||{};for(const k in it)if(it[k])o[k]={...it[k],id:k,mid:d.id}}P=o;if(!s.metadata.fromCache){gotP=true;clr()}refresh()},e=>{clearTimeout(timer);banner('อ่านข้อมูลอะไหล่ไม่ได้ ('+e.code+')')});
 })();
+// หัวเว็บติดด้านบน (sticky): ให้เบราว์เซอร์เลื่อนช่องที่โฟกัส/ปุ่มมาอยู่ใต้หัวเว็บ ไม่ถูกหัวเว็บบัง
+(function(){const h=document.querySelector('header');if(!h)return;const set=()=>{document.documentElement.style.scrollPaddingTop=(h.offsetHeight+8)+'px'};set();if(window.ResizeObserver)new ResizeObserver(set).observe(h);else addEventListener('resize',set)})();
 };
 
 </script>
